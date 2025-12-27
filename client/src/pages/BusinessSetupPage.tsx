@@ -34,7 +34,7 @@ import {
 } from "@/components/ui/dialog";
 import { CampusMap, type CampusMapHandle } from "@/components/CampusMap";
 
-export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
+export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () => void; onViewMap?: () => void }) {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -959,7 +959,12 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                               size="sm" 
                               className="h-7 px-3 text-[10px] font-bold rounded-lg border-green-600/20 text-green-600 hover:bg-green-600/5 shrink-0"
                               onClick={() => {
-                                setLocation(`/map?lat=${formData.latitude}&lng=${formData.longitude}&pinOnly=true`);
+                                // Store business coordinates in localStorage for the map to pick up
+                                localStorage.setItem('businessPinCoords', JSON.stringify({
+                                  lat: parseFloat(formData.latitude),
+                                  lng: parseFloat(formData.longitude)
+                                }));
+                                onViewMap?.();
                               }}
                             >
                               See on Map

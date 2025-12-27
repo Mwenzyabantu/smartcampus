@@ -48,18 +48,18 @@ export default function MapPage() {
   const [, setLocation] = useLocation();
   const [pinCoordinates, setPinCoordinates] = useState<[number, number] | null>(null);
   
-  // Get coordinates and pinOnly flag from URL query params
-  const [isPinOnlyMode, setIsPinOnlyMode] = useState(false);
-  
+  // Get coordinates from localStorage (set by BusinessSetupPage)
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const lat = params.get('lat');
-    const lng = params.get('lng');
-    const pinOnly = params.get('pinOnly') === 'true';
-    setIsPinOnlyMode(pinOnly);
-    if (lat && lng) {
-      const coords: [number, number] = [parseFloat(lat), parseFloat(lng)];
-      setPinCoordinates(coords);
+    const storedCoords = localStorage.getItem('businessPinCoords');
+    if (storedCoords) {
+      try {
+        const coords = JSON.parse(storedCoords);
+        setPinCoordinates([coords.lat, coords.lng]);
+        // Clear it after use
+        localStorage.removeItem('businessPinCoords');
+      } catch (e) {
+        console.log('Could not parse stored coordinates');
+      }
     }
   }, []);
   
@@ -92,8 +92,7 @@ export default function MapPage() {
 
   const { data: locations = [], isLoading } = useQuery<Location[]>({
     queryKey: ['/api/locations'],
-    refetchInterval: isPinOnlyMode ? false : 10000, // Don't refetch in pin-only mode
-    enabled: !isPinOnlyMode, // Don't fetch locations in pin-only mode
+    refetchInterval: 10000,
   });
 
   // Set default map center and request user location
@@ -332,20 +331,7 @@ export default function MapPage() {
         </div>
       ) : (
         <>
-          {isPinOnlyMode && (
-            <div className="absolute top-4 left-4 z-[1000]">
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-8 rounded-lg text-xs"
-                onClick={() => setLocation('/map')}
-              >
-                ← Back to Map
-              </Button>
-            </div>
-          )}
-          
-          {!isPinOnlyMode && !sheetOpen && !showDirections && (
+          {!sheetOpen && !showDirections && (
             <div className="absolute top-4 left-4 right-20 z-[1000] space-y-2 max-w-md">
               <SearchBar onSearch={setSearchQuery} />
               
@@ -413,7 +399,7 @@ export default function MapPage() {
             </div>
           )}
 
-          {!isPinOnlyMode && searchQuery && filteredLocations.length > 0 && (
+          {searchQuery && filteredLocations.length > 0 && (
             <div className="absolute top-4 left-4 right-20 z-[1000] space-y-2 max-w-md mt-20">
               <div className="bg-background/95 backdrop-blur-sm rounded-lg border shadow-lg overflow-hidden">
                 <div className="bg-muted/50 px-4 py-3 border-b flex items-center gap-2">
@@ -501,7 +487,7 @@ export default function MapPage() {
               </div>
             </div>
           )}
-          {!isPinOnlyMode && searchQuery && filteredLocations.length === 0 && (
+          {searchQuery && filteredLocations.length === 0 && (
             <div className="absolute top-4 left-4 right-20 z-[1000] space-y-2 max-w-md mt-20">
               <div className="bg-background/95 backdrop-blur-sm rounded-lg border shadow-lg p-4 text-center">
                 <MapPin className="w-5 h-5 text-muted-foreground mx-auto mb-2 opacity-50" />
@@ -510,7 +496,7 @@ export default function MapPage() {
             </div>
           )}
 
-          {!isPinOnlyMode && !sheetOpen && !showDirections && (
+          {!sheetOpen && !showDirections && (
             <div className="absolute top-24 right-4 z-[1000] sm:top-20">
               <MapControls
                 onZoomIn={() => mapRef.current?.zoomIn()}
@@ -523,7 +509,7 @@ export default function MapPage() {
 
           <CampusMap
             ref={mapRef}
-            locations={isPinOnlyMode ? [] : filteredLocations}
+            locations={filteredLocations}
             center={mapCenter}
             userLocation={userLocation}
             onLocationUpdate={setUserLocation}
@@ -534,18 +520,15 @@ export default function MapPage() {
         </>
       )}
 
-      {!isPinOnlyMode && (
-        <LocationDetailSheet
+      <LocationDetailSheet
           open={sheetOpen}
           onOpenChange={setSheetOpen}
           location={selectedLocation}
           onNavigate={handleGetDirections}
           onRate={selectedLocation?.type === 'room' ? handleRateRoom : undefined}
         />
-      )}
 
-      {!isPinOnlyMode && (
-        <DirectionsPanel 
+      <DirectionsPanel 
         open={showDirections}
         onOpenChange={(open) => {
           setShowDirections(open);
@@ -560,10 +543,9 @@ export default function MapPage() {
         onNavigatingChange={setIsNavigating}
         userLocation={userLocation}
         walkingSpeed={walkingSpeed}
-        />
-      )}
+      />
 
-      {!isPinOnlyMode && selectedLocation?.type === 'room' && (
+      {selectedLocation?.type === 'room' && (
         <RoomRatingDialog
           open={ratingDialogOpen}
           onOpenChange={setRatingDialogOpen}
@@ -573,7 +555,7 @@ export default function MapPage() {
         />
       )}
 
-      {!isPinOnlyMode && user?.role === 'admin' && (
+      {user?.role === 'admin' && (
         <AddLocationDialog
           open={addLocationDialogOpen}
           onOpenChange={setAddLocationDialogOpen}

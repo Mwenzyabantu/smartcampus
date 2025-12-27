@@ -81,7 +81,7 @@ function Router() {
       case 'my-business':
         return <MyBusinessPage onNavigateToProfile={() => setCurrentPage('profile')} onNavigateToSetup={() => setCurrentPage('business-setup')} />;
       case 'business-setup':
-        return <BusinessSetupPage onBack={() => setCurrentPage('my-business')} />;
+        return <BusinessSetupPage onBack={() => setCurrentPage('my-business')} onViewMap={() => setCurrentPage('map')} />;
       case 'my-events':
         return <MyEventsPage />;
       case 'settings':

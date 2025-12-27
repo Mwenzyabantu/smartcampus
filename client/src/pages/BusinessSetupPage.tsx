@@ -74,6 +74,38 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
     products: [] as any[],
   });
 
+  // Load form data from localStorage on mount
+  useEffect(() => {
+    const savedFormData = localStorage.getItem('businessSetupFormData');
+    const savedHoursConfig = localStorage.getItem('businessSetupHoursConfig');
+    
+    if (savedFormData) {
+      try {
+        setFormData(JSON.parse(savedFormData));
+      } catch (e) {
+        console.log('Could not parse saved form data');
+      }
+    }
+    
+    if (savedHoursConfig) {
+      try {
+        setHoursConfig(JSON.parse(savedHoursConfig));
+      } catch (e) {
+        console.log('Could not parse saved hours config');
+      }
+    }
+  }, []);
+
+  // Save form data to localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem('businessSetupFormData', JSON.stringify(formData));
+  }, [formData]);
+
+  // Save hours config to localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem('businessSetupHoursConfig', JSON.stringify(hoursConfig));
+  }, [hoursConfig]);
+
   const updateField = (field: string, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };

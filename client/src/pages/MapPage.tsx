@@ -143,15 +143,24 @@ export default function MapPage() {
 
   const [hasInitialCentered, setHasInitialCentered] = useState(false);
 
-  // When user location is obtained, fly the map to it ONLY ONCE
+  // When user location is obtained, fly the map to it ONLY ONCE (unless viewing a pin)
   useEffect(() => {
-    if (userLocation && mapRef.current && !hasInitialCentered) {
+    if (userLocation && mapRef.current && !hasInitialCentered && !pinCoordinates) {
       mapRef.current.centerOnUser();
       setHasInitialCentered(true);
       // Also update map center state to reflect current position
       setMapCenter(userLocation);
     }
-  }, [userLocation, hasInitialCentered]);
+  }, [userLocation, hasInitialCentered, pinCoordinates]);
+  
+  // When pin coordinates are set, center the map on the pin
+  useEffect(() => {
+    if (pinCoordinates && mapRef.current) {
+      mapRef.current.flyTo(pinCoordinates, 17);
+      setMapCenter(pinCoordinates);
+      setHasInitialCentered(true);
+    }
+  }, [pinCoordinates]);
 
   // Save map center to localStorage whenever it changes
   useEffect(() => {

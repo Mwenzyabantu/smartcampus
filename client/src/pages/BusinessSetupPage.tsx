@@ -15,6 +15,7 @@ import {
   LogOut,
   ChevronDown,
   ChevronUp,
+  Trash2,
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Card } from "@/components/ui/card";
@@ -475,7 +476,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                       updateField("products", newProducts);
                     }}
                   >
-                    <Plus className="h-4 w-4 rotate-45" />
+                    <Trash2 className="h-4 w-4" />
                   </Button>
 
                   <div className="grid gap-3">

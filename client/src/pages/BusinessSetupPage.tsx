@@ -928,7 +928,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                       }`}
                       data-testid={`tab-product-card-${product.id}`}
                     >
-                      {product.name || 'Product'}
+                      {product.name || 'Product/Services'}
                     </button>
                   ))}
                 </div>

@@ -959,7 +959,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                               size="sm" 
                               className="h-7 px-3 text-[10px] font-bold rounded-lg border-green-600/20 text-green-600 hover:bg-green-600/5 shrink-0"
                               onClick={() => {
-                                setLocation(`/map?lat=${formData.latitude}&lng=${formData.longitude}`);
+                                setLocation(`/map?lat=${formData.latitude}&lng=${formData.longitude}&pinOnly=true`);
                               }}
                             >
                               See on Map

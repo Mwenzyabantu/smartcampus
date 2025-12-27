@@ -67,10 +67,12 @@ interface CampusMapProps {
   onPinClick?: (coordinates: [number, number]) => void;
 }
 
-type MapStyle = 'streets';
+type MapStyle = 'streets' | 'satellite' | 'outdoors';
 
 const MAP_STYLES: Record<MapStyle, string> = {
   streets: 'mapbox://styles/mapbox/streets-v12',
+  satellite: 'mapbox://styles/mapbox/satellite-streets-v12',
+  outdoors: 'mapbox://styles/mapbox/outdoors-v12',
 };
 
 export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
@@ -546,9 +548,10 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
         }
       },
       switchLayer: () => {
-        // Only streets view available
-        // Method kept for compatibility but does nothing
-        return;
+        const styles: MapStyle[] = ['streets', 'satellite', 'outdoors'];
+        const currentIndex = styles.indexOf(currentStyle);
+        const newStyle = styles[(currentIndex + 1) % styles.length];
+        setCurrentStyle(newStyle);
       },
       getDirections: async (from: [number, number], to: [number, number]): Promise<RouteData | null> => {
         if (!map.current) return null;

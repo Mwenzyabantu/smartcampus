@@ -1,4 +1,4 @@
-import { Home, Map, DoorOpen, Store, Calendar, User, Settings, Briefcase, CalendarClock } from "lucide-react";
+import { Home, Map, User, Settings, Briefcase, CalendarClock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -14,9 +14,6 @@ export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
   const baseNavItems = [
     { id: 'dashboard', label: 'Home', icon: Home },
     { id: 'map', label: 'Map', icon: Map },
-    { id: 'rooms', label: 'Rooms', icon: DoorOpen },
-    { id: 'businesses', label: 'Shops', icon: Store },
-    { id: 'events', label: 'Events', icon: Calendar },
   ];
 
   const roleSpecificItems = [];

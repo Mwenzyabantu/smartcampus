@@ -542,3 +542,28 @@
     box-shadow: var(--shadow-xl);
   }
 }
+
+/* Custom Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.5);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.7);
+}
+
+/* Firefox Scrollbar */
+* {
+  scrollbar-color: hsl(var(--muted-foreground) / 0.5) hsl(var(--muted));
+  scrollbar-width: thin;
+}

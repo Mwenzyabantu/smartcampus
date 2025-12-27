@@ -916,9 +916,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                         : 'bg-muted text-muted-foreground hover:bg-muted/80'
                     }`}
                     data-testid="tab-business-card"
-                  >
-                    Business
-                  </button>
+                  >Business Card</button>
                   {formData.products.map((product: any) => (
                     <button
                       key={product.id}

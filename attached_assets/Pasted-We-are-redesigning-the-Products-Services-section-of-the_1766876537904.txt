@@ -1,0 +1,160 @@
+We are redesigning the Products & Services section of the business setup flow.
+The existing implementation should be deleted and rebuilt, but ONLY for this section.
+Do NOT modify layouts, navigation, or unrelated files unless explicitly required.
+Work step-by-step and complete each task fully before moving to the next.
+
+TASK 1: Define a Product/Service Data Model
+
+Create a clear data structure for a business item that supports both products and services.
+
+Each item must support:
+
+type: "product" | "service"
+
+name
+
+description
+
+category
+
+subcategory (optional)
+
+pricing_mode: fixed | starting_from | free | negotiable
+
+price (optional)
+
+discount_price (optional)
+
+discount_label (optional)
+
+availability_status: in_stock | out_of_stock | limited
+
+quantity (optional, text or number)
+
+images (array)
+
+primary_image
+
+variations (optional key-value pairs)
+
+badges (new | popular | best_value | limited_offer)
+
+is_featured
+
+item_status: active | paused | draft
+
+notes (optional)
+
+timestamps
+
+Do NOT connect to backend yet — just define structure and local handling.
+
+TASK 2: Rebuild the Product/Service Creation Form
+
+Update the form so a business owner can create one item at a time using the new model.
+
+Form requirements:
+
+Toggle for Product / Service
+
+Conditional fields:
+
+Stock & quantity only appear for products
+
+Pricing mode selector with conditional price inputs
+
+Category + optional subcategory
+
+Availability status selector
+
+Item status selector (active / paused / draft)
+
+Featured toggle
+
+Notes field
+
+Badge selector (multi-select)
+
+Variations input (simple key + value pairs)
+
+No layout styling decisions — reuse existing UI patterns.
+
+TASK 3: Add Media Support Per Item
+
+Enhance items to support media.
+
+Requirements:
+
+Allow multiple images per product/service
+
+Allow selecting one image as the primary image
+
+Images should be stored per item (not global business cover)
+
+Do NOT implement cloud uploads yet — local state only.
+
+TASK 4: Update Preview / Summary Logic
+
+Update the preview panel so it reflects:
+
+Item name
+
+Pricing mode correctly (e.g. “Free”, “From K100”, “Ask seller”)
+
+Availability status
+
+Featured items highlighted
+
+Primary image displayed
+
+Do not redesign UI — only change data bindings.
+
+TASK 5: Enable Multiple Categories Per Business (Implicitly)
+
+Ensure:
+
+Categories are derived from items, not from the business itself
+
+A business can have items across many categories
+
+No single “business category” assumption remains
+
+No filtering UI yet — just correct data logic.
+
+TASK 6: Clean Up Old Logic
+
+Safely remove:
+
+Old product/service form logic
+
+Any assumptions that a business has only one category
+
+Any unused fields related to the previous implementation
+
+Do NOT break existing navigation or authentication.
+
+⚠️ CONSTRAINTS
+
+Do NOT redesign layouts
+
+Do NOT introduce checkout or payments
+
+Do NOT create admin features
+
+Keep code readable and modular
+
+Prefer small, clear components
+
+✅ GOAL
+
+Transform the Products & Services section from a basic form into a flexible business catalog system suitable for:
+
+Mixed inventory
+
+Services + products
+
+Promotions
+
+Stock awareness
+
+Visual discovery

@@ -467,8 +467,8 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                 <Card key={p.id} className="p-4 space-y-4 relative group">
                   <Button
                     variant="ghost"
-                    size="icon"
-                    className="absolute top-2 right-2 h-8 w-8 text-destructive"
+                    size="sm"
+                    className="absolute top-2 right-2 text-destructive h-7 px-2"
                     onClick={() => {
                       const newProducts = formData.products.filter(
                         (_, idx) => idx !== i,
@@ -476,7 +476,8 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                       updateField("products", newProducts);
                     }}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-4 w-4 mr-1" />
+                    Delete
                   </Button>
 
                   <div className="grid gap-3">

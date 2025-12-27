@@ -67,16 +67,14 @@ interface CampusMapProps {
   onPinClick?: (coordinates: [number, number]) => void;
 }
 
-type MapStyle = 'streets' | 'satellite' | 'outdoors';
+type MapStyle = 'streets';
 
 const MAP_STYLES: Record<MapStyle, string> = {
   streets: 'mapbox://styles/mapbox/streets-v12',
-  satellite: 'mapbox://styles/mapbox/satellite-streets-v12',
-  outdoors: 'mapbox://styles/mapbox/outdoors-v12',
 };
 
 export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
-  ({ locations, center, zoom = 16, userLocation, onLocationUpdate, onLocationClick, adminMode = false, onMapClick, onPinClick }, ref) => {
+  ({ locations, center, zoom = 20, userLocation, onLocationUpdate, onLocationClick, adminMode = false, onMapClick, onPinClick }, ref) => {
     const mapContainer = useRef<HTMLDivElement>(null);
     const map = useRef<mapboxgl.Map | null>(null);
     const userMarker = useRef<mapboxgl.Marker | null>(null);
@@ -144,10 +142,12 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
         center: [center[1], center[0]], // Mapbox uses [lng, lat]
         zoom: zoom,
         attributionControl: true,
-        maxZoom: 24, // Increased from 22 to 24 for deeper zoom capacity
+        maxZoom: 24, // Up to 24 for 1-meter accuracy
         minZoom: 2,
         antialias: true, // Smoother rendering
         fadeDuration: 300, // Smooth transitions
+        pitch: 0, // Keep map flat
+        bearing: 0, // Keep map facing north
       });
 
       // Long press detection variables
@@ -273,7 +273,7 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
         }
       });
 
-      // Tracking loop - update every 3 seconds
+      // Tracking loop - update every 1 second for live location
       const updateLocation = () => {
         if (!navigator.geolocation) return;
         
@@ -287,13 +287,19 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
             }
           },
           (error) => {
-            console.error('Location error:', error);
+            // Silently handle errors during live tracking
+            console.debug('Location update error:', error);
           },
-          { enableHighAccuracy: true }
+          { 
+            enableHighAccuracy: true,
+            timeout: 5000,
+            maximumAge: 0
+          }
         );
       };
 
-      const locationInterval = setInterval(updateLocation, 3000);
+      // Update location more frequently for live tracking (every 1 second)
+      const locationInterval = setInterval(updateLocation, 1000);
 
       // Trigger a resize after a short delay to ensure map renders correctly in containers
       const timer = setTimeout(() => {
@@ -532,18 +538,17 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
               });
             },
             {
-              enableHighAccuracy: true,
-              timeout: 15000,
-              maximumAge: 0, // Always get fresh location
+              enableHighAccuracy: true, // Use GPS for 1-meter accuracy
+              timeout: 5000, // Shorter timeout for faster updates
+              maximumAge: 0, // Always get fresh location (no caching)
             }
           );
         }
       },
       switchLayer: () => {
-        const styles: MapStyle[] = ['streets', 'satellite', 'outdoors'];
-        const currentIndex = styles.indexOf(currentStyle);
-        const newStyle = styles[(currentIndex + 1) % styles.length];
-        setCurrentStyle(newStyle);
+        // Only streets view available
+        // Method kept for compatibility but does nothing
+        return;
       },
       getDirections: async (from: [number, number], to: [number, number]): Promise<RouteData | null> => {
         if (!map.current) return null;

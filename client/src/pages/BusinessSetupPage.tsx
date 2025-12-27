@@ -480,16 +480,30 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                   </Button>
 
                   <div className="grid gap-3">
-                    <input
-                      className="h-10 w-full bg-background border rounded-lg px-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
-                      placeholder="Product/Service Name"
-                      value={p.name}
-                      onChange={(e) => {
-                        const newProducts = [...formData.products];
-                        newProducts[i].name = e.target.value;
-                        updateField("products", newProducts);
-                      }}
-                    />
+                    <div className="flex gap-2">
+                      <input
+                        className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
+                        placeholder="Product/Service Name"
+                        value={p.name}
+                        onChange={(e) => {
+                          const newProducts = [...formData.products];
+                          newProducts[i].name = e.target.value;
+                          updateField("products", newProducts);
+                        }}
+                      />
+                      <select
+                        value={p.type || 'product'}
+                        onChange={(e) => {
+                          const newProducts = [...formData.products];
+                          newProducts[i].type = e.target.value as 'product' | 'service';
+                          updateField("products", newProducts);
+                        }}
+                        className="h-10 px-3 bg-background border rounded-lg text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
+                      >
+                        <option value="product">Product</option>
+                        <option value="service">Service</option>
+                      </select>
+                    </div>
                     <div className="flex gap-2">
                       <input
                         className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
@@ -533,6 +547,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                   const newProduct = {
                     id: Math.random().toString(),
                     name: "",
+                    type: "product" as const,
                     price: "",
                     description: "",
                     category: "",
@@ -1109,6 +1124,13 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                               <h3 className="text-xl font-bold truncate leading-tight">
                                 {product.name || "Product Name"}
                               </h3>
+                              <Badge className={`text-[9px] font-bold uppercase tracking-wider ${
+                                product.type === 'service' 
+                                  ? 'bg-blue-500/10 text-blue-600 border-none' 
+                                  : 'bg-orange-500/10 text-orange-600 border-none'
+                              }`}>
+                                {product.type === 'service' ? 'Service' : 'Product'}
+                              </Badge>
                             </div>
                             <p className="text-lg font-bold text-green-600">
                               {product.price ? `K${product.price}` : "Free/Ask"}
@@ -1128,7 +1150,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                             </div>
                             <div className="flex items-center justify-between">
                               <span className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
-                                Sold By
+                                {product.type === 'service' ? 'Offered By' : 'Sold By'}
                               </span>
                               <span className="text-xs font-bold">
                                 {formData.name || "Business"}

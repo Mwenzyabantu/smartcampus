@@ -47,7 +47,14 @@ export default function MapPage() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const [pinCoordinates, setPinCoordinates] = useState<[number, number] | null>(null);
+  const [shouldShowBusinessPin, setShouldShowBusinessPin] = useState(false);
   
+  // Check for business pin coordinates initially (synchronously)
+  const [hasPinFromStorage] = useState(() => {
+    const storedCoords = localStorage.getItem('businessPinCoords');
+    return !!storedCoords;
+  });
+
   // Get coordinates from localStorage (set by BusinessSetupPage)
   useEffect(() => {
     const storedCoords = localStorage.getItem('businessPinCoords');
@@ -55,6 +62,7 @@ export default function MapPage() {
       try {
         const coords = JSON.parse(storedCoords);
         setPinCoordinates([coords.lat, coords.lng]);
+        setShouldShowBusinessPin(true);
         // Clear it after use
         localStorage.removeItem('businessPinCoords');
       } catch (e) {
@@ -115,6 +123,12 @@ export default function MapPage() {
     
     setMapCenter(center);
 
+    // If showing a business pin, don't request user location
+    if (hasPinFromStorage) {
+      setIsGettingLocation(false);
+      return;
+    }
+
     // Request user's geolocation automatically (triggers browser permission prompt)
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
@@ -139,24 +153,23 @@ export default function MapPage() {
     } else {
       setIsGettingLocation(false);
     }
-  }, []);
+  }, [hasPinFromStorage]);
 
   const [hasInitialCentered, setHasInitialCentered] = useState(false);
 
   // When user location is obtained, fly the map to it ONLY ONCE (unless viewing a pin)
   useEffect(() => {
-    if (userLocation && mapRef.current && !hasInitialCentered && !pinCoordinates) {
+    if (userLocation && mapRef.current && !hasInitialCentered && !shouldShowBusinessPin) {
       mapRef.current.centerOnUser();
       setHasInitialCentered(true);
       // Also update map center state to reflect current position
       setMapCenter(userLocation);
     }
-  }, [userLocation, hasInitialCentered, pinCoordinates]);
+  }, [userLocation, hasInitialCentered, shouldShowBusinessPin]);
   
   // When pin coordinates are set, center the map on the pin
   useEffect(() => {
-    if (pinCoordinates && mapRef.current) {
-      mapRef.current.flyTo(pinCoordinates, 17);
+    if (pinCoordinates) {
       setMapCenter(pinCoordinates);
       setHasInitialCentered(true);
     }

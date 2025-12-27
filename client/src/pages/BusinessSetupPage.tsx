@@ -47,6 +47,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
   const [showHours, setShowHours] = useState(false);
   const [showConfirmLocation, setShowConfirmLocation] = useState(false);
   const [tempCoords, setTempCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [previewCardType, setPreviewCardType] = useState<'business' | string>('business');
   const [hoursConfig, setHoursConfig] = useState<
     Record<string, { isOpen: boolean; start: string; end: string }>
   >({
@@ -905,152 +906,240 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                   </div>
                 </div>
 
-                <Card className="overflow-hidden shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border-none ring-1 ring-black/5 bg-background transition-all duration-500">
-                  <div className="relative aspect-video bg-muted/30 flex items-center justify-center group overflow-hidden">
-                    {formData.coverImage ? (
-                      <img
-                        src={formData.coverImage}
-                        className="w-full h-full object-cover"
-                        alt="Cover"
-                      />
-                    ) : (
-                      <div className="flex flex-col items-center gap-2 text-muted-foreground/20">
-                        <ImageIcon className="h-12 w-12" />
-                        <span className="text-[10px] font-bold uppercase tracking-tighter">
-                          Cover Image
-                        </span>
-                      </div>
-                    )}
-                    {formData.logo && (
-                      <div className="absolute bottom-4 left-4 h-16 w-16 rounded-xl border-4 border-background bg-background shadow-xl overflow-hidden">
-                        <img
-                          src={formData.logo}
-                          className="w-full h-full object-cover"
-                          alt="Logo"
-                        />
-                      </div>
-                    )}
-                  </div>
-                  <div className="p-6 space-y-4">
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between gap-4">
-                        <h3 className="text-xl font-bold truncate leading-tight">
-                          {formData.name || "Business Name"}
-                        </h3>
-                        <Badge
-                          variant="secondary"
-                          className={`border-none text-[9px] h-5 px-2 font-bold uppercase tracking-wider shrink-0 ${
-                            formData.isOpen 
-                              ? "bg-green-500/10 text-green-600" 
-                              : "bg-red-400/15 text-red-600"
-                          }`}
-                        >
-                          {formData.isOpen ? "Open" : "Closed"}
-                        </Badge>
-                      </div>
-                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-                        {formData.description ||
-                          "Your business description will appear here. Tell customers what you offer."}
-                      </p>
-                    </div>
+                {/* Card Type Switcher Tabs */}
+                <div className="flex gap-2 overflow-x-auto pb-2">
+                  <button
+                    onClick={() => setPreviewCardType('business')}
+                    className={`px-3 py-1.5 text-[10px] font-bold rounded-lg whitespace-nowrap transition-colors ${
+                      previewCardType === 'business'
+                        ? 'bg-green-600 text-white'
+                        : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                    }`}
+                    data-testid="tab-business-card"
+                  >
+                    Business
+                  </button>
+                  {formData.products.map((product: any) => (
+                    <button
+                      key={product.id}
+                      onClick={() => setPreviewCardType(product.id)}
+                      className={`px-3 py-1.5 text-[10px] font-bold rounded-lg whitespace-nowrap transition-colors ${
+                        previewCardType === product.id
+                          ? 'bg-purple-600 text-white'
+                          : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                      }`}
+                      data-testid={`tab-product-card-${product.id}`}
+                    >
+                      {product.name || 'Product'}
+                    </button>
+                  ))}
+                </div>
 
-                    <div className="space-y-4 pt-2">
-                      <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
-                        Featured Products
-                      </p>
-                      <div className="grid grid-cols-2 gap-3">
-                        {formData.products.length > 0 ? (
-                          formData.products.slice(0, 2).map((p: any) => (
-                            <div
-                              key={p.id}
-                              className="p-3 bg-muted/30 rounded-xl border border-primary/5 hover:bg-muted/50 transition-colors"
-                            >
-                              <p className="text-[11px] font-bold truncate mb-1">
-                                {p.name || "Product Name"}
-                              </p>
-                              <p className="text-[10px] text-green-600 font-bold">
-                                {p.price ? `K${p.price}` : "Free/Ask"}
-                              </p>
-                            </div>
-                          ))
+                <Card className="overflow-hidden shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border-none ring-1 ring-black/5 bg-background transition-all duration-500">
+                  {previewCardType === 'business' ? (
+                    <>
+                      <div className="relative aspect-video bg-muted/30 flex items-center justify-center group overflow-hidden">
+                        {formData.coverImage ? (
+                          <img
+                            src={formData.coverImage}
+                            className="w-full h-full object-cover"
+                            alt="Cover"
+                          />
                         ) : (
-                          <>
-                            <div className="h-16 bg-muted/50 rounded-xl animate-pulse border border-primary/5"></div>
-                            <div className="h-16 bg-muted/50 rounded-xl animate-pulse border border-primary/5"></div>
-                          </>
+                          <div className="flex flex-col items-center gap-2 text-muted-foreground/20">
+                            <ImageIcon className="h-12 w-12" />
+                            <span className="text-[10px] font-bold uppercase tracking-tighter">
+                              Cover Image
+                            </span>
+                          </div>
+                        )}
+                        {formData.logo && (
+                          <div className="absolute bottom-4 left-4 h-16 w-16 rounded-xl border-4 border-background bg-background shadow-xl overflow-hidden">
+                            <img
+                              src={formData.logo}
+                              className="w-full h-full object-cover"
+                              alt="Logo"
+                            />
+                          </div>
                         )}
                       </div>
-                    </div>
+                      <div className="p-6 space-y-4">
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between gap-4">
+                            <h3 className="text-xl font-bold truncate leading-tight">
+                              {formData.name || "Business Name"}
+                            </h3>
+                            <Badge
+                              variant="secondary"
+                              className={`border-none text-[9px] h-5 px-2 font-bold uppercase tracking-wider shrink-0 ${
+                                formData.isOpen 
+                                  ? "bg-green-500/10 text-green-600" 
+                                  : "bg-red-400/15 text-red-600"
+                              }`}
+                            >
+                              {formData.isOpen ? "Open" : "Closed"}
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                            {formData.description ||
+                              "Your business description will appear here. Tell customers what you offer."}
+                          </p>
+                        </div>
 
-                    {formData.location && (
-                      <div className="space-y-2 pt-2">
-                        <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
-                          Location
-                        </p>
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="flex items-center gap-2 truncate">
-                            <MapPin className="h-3.5 w-3.5 text-green-600 shrink-0" />
-                            <p className="text-xs font-bold leading-tight uppercase truncate">
-                              {formData.location}
+                        <div className="space-y-4 pt-2">
+                          <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
+                            Featured Products
+                          </p>
+                          <div className="grid grid-cols-2 gap-3">
+                            {formData.products.length > 0 ? (
+                              formData.products.slice(0, 2).map((p: any) => (
+                                <div
+                                  key={p.id}
+                                  className="p-3 bg-muted/30 rounded-xl border border-primary/5 hover:bg-muted/50 transition-colors cursor-pointer"
+                                  onClick={() => setPreviewCardType(p.id)}
+                                >
+                                  <p className="text-[11px] font-bold truncate mb-1">
+                                    {p.name || "Product Name"}
+                                  </p>
+                                  <p className="text-[10px] text-green-600 font-bold">
+                                    {p.price ? `K${p.price}` : "Free/Ask"}
+                                  </p>
+                                </div>
+                              ))
+                            ) : (
+                              <>
+                                <div className="h-16 bg-muted/50 rounded-xl animate-pulse border border-primary/5"></div>
+                                <div className="h-16 bg-muted/50 rounded-xl animate-pulse border border-primary/5"></div>
+                              </>
+                            )}
+                          </div>
+                        </div>
+
+                        {formData.location && (
+                          <div className="space-y-2 pt-2">
+                            <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
+                              Location
+                            </p>
+                            <div className="flex items-center justify-between gap-3">
+                              <div className="flex items-center gap-2 truncate">
+                                <MapPin className="h-3.5 w-3.5 text-green-600 shrink-0" />
+                                <p className="text-xs font-bold leading-tight uppercase truncate">
+                                  {formData.location}
+                                </p>
+                              </div>
+                              {formData.latitude && formData.longitude && (
+                                <Button 
+                                  variant="outline" 
+                                  size="sm" 
+                                  className="h-7 px-3 text-[10px] font-bold rounded-lg border-green-600/20 text-green-600 hover:bg-green-600/5 shrink-0"
+                                  onClick={() => {
+                                    localStorage.setItem('businessPinCoords', JSON.stringify({
+                                      lat: parseFloat(formData.latitude),
+                                      lng: parseFloat(formData.longitude)
+                                    }));
+                                    onViewMap?.();
+                                  }}
+                                >
+                                  See on Map
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="space-y-2 pt-2">
+                          <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
+                            Business Hours
+                          </p>
+                          <div className="p-3 bg-muted/30 rounded-xl border border-primary/5">
+                            <div className="grid grid-cols-3 gap-x-4 gap-y-2">
+                              {formData.hours.split(" | ").map((hour, idx) => (
+                                <p
+                                  key={idx}
+                                  className="text-[10px] text-muted-foreground leading-tight"
+                                >
+                                  {hour}
+                                </p>
+                              )) || (
+                                <p className="text-[10px] text-muted-foreground">
+                                  Hours not set
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="pt-6 border-t flex items-center justify-between">
+                          <div className="flex gap-2">
+                            <div className="h-8 w-8 rounded-lg bg-green-500/10 flex items-center justify-center text-green-600">
+                              <Store className="h-4 w-4" />
+                            </div>
+                            <div className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center text-muted-foreground/40">
+                              <MapPin className="h-4 w-4" />
+                            </div>
+                          </div>
+                          <div className="px-3 py-1.5 bg-muted/50 rounded-full text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60">
+                            Updated just now
+                          </div>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    (() => {
+                      const product = formData.products.find((p: any) => p.id === previewCardType);
+                      return product ? (
+                        <div className="p-6 space-y-4">
+                          <div className="aspect-square bg-muted/30 rounded-xl border border-primary/5 flex items-center justify-center overflow-hidden">
+                            {product.image ? (
+                              <img
+                                src={product.image}
+                                className="w-full h-full object-cover"
+                                alt={product.name}
+                              />
+                            ) : (
+                              <div className="flex flex-col items-center gap-2 text-muted-foreground/20">
+                                <ImageIcon className="h-16 w-16" />
+                                <span className="text-[10px] font-bold uppercase tracking-tighter">
+                                  Product Image
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between gap-4">
+                              <h3 className="text-xl font-bold truncate leading-tight">
+                                {product.name || "Product Name"}
+                              </h3>
+                            </div>
+                            <p className="text-lg font-bold text-green-600">
+                              {product.price ? `K${product.price}` : "Free/Ask"}
+                            </p>
+                            <p className="text-xs text-muted-foreground leading-relaxed">
+                              {product.description || "No description provided"}
                             </p>
                           </div>
-                          {formData.latitude && formData.longitude && (
-                            <Button 
-                              variant="outline" 
-                              size="sm" 
-                              className="h-7 px-3 text-[10px] font-bold rounded-lg border-green-600/20 text-green-600 hover:bg-green-600/5 shrink-0"
-                              onClick={() => {
-                                // Store business coordinates in localStorage for the map to pick up
-                                localStorage.setItem('businessPinCoords', JSON.stringify({
-                                  lat: parseFloat(formData.latitude),
-                                  lng: parseFloat(formData.longitude)
-                                }));
-                                onViewMap?.();
-                              }}
-                            >
-                              See on Map
-                            </Button>
-                          )}
+                          <div className="pt-4 border-t space-y-3">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
+                                Status
+                              </span>
+                              <Badge className="bg-purple-500/10 text-purple-600 border-none text-[9px] font-bold">
+                                Available
+                              </Badge>
+                            </div>
+                            <div className="flex items-center justify-between">
+                              <span className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
+                                Sold By
+                              </span>
+                              <span className="text-xs font-bold">
+                                {formData.name || "Business"}
+                              </span>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    )}
-
-                    <div className="space-y-2 pt-2">
-                      <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
-                        Business Hours
-                      </p>
-                      <div className="p-3 bg-muted/30 rounded-xl border border-primary/5">
-                        <div className="grid grid-cols-3 gap-x-4 gap-y-2">
-                          {formData.hours.split(" | ").map((hour, idx) => (
-                            <p
-                              key={idx}
-                              className="text-[10px] text-muted-foreground leading-tight"
-                            >
-                              {hour}
-                            </p>
-                          )) || (
-                            <p className="text-[10px] text-muted-foreground">
-                              Hours not set
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="pt-6 border-t flex items-center justify-between">
-                      <div className="flex gap-2">
-                        <div className="h-8 w-8 rounded-lg bg-green-500/10 flex items-center justify-center text-green-600">
-                          <Store className="h-4 w-4" />
-                        </div>
-                        <div className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center text-muted-foreground/40">
-                          <MapPin className="h-4 w-4" />
-                        </div>
-                      </div>
-                      <div className="px-3 py-1.5 bg-muted/50 rounded-full text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60">
-                        Updated just now
-                      </div>
-                    </div>
-                  </div>
+                      ) : null;
+                    })()
+                  )}
                 </Card>
                 <div className="lg:hidden">
                   <NavigationButtons

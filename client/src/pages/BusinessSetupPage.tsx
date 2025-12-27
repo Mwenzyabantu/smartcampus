@@ -648,6 +648,21 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                         </div>
                       )}
                     </div>
+                    <div className="flex items-center justify-between p-3 bg-muted/20 rounded-lg border border-muted/20">
+                      <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest cursor-pointer">
+                        Featured
+                      </label>
+                      <input
+                        type="checkbox"
+                        checked={p.is_featured || false}
+                        onChange={(e) => {
+                          const newProducts = [...formData.products];
+                          newProducts[i].is_featured = e.target.checked;
+                          updateField("products", newProducts);
+                        }}
+                        className="h-4 w-4 rounded cursor-pointer"
+                      />
+                    </div>
                   </div>
                 </Card>
               ))}
@@ -665,6 +680,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                     description: "",
                     category: "",
                     images: [] as string[],
+                    is_featured: false,
                   };
                   updateField("products", [...formData.products, newProduct]);
                 }}
@@ -1258,17 +1274,24 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                             </div>
                           )}
                           <div className="space-y-2">
-                            <div className="flex items-center justify-between gap-4">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
                               <h3 className="text-xl font-bold truncate leading-tight">
                                 {product.name || "Product Name"}
                               </h3>
-                              <Badge className={`text-[9px] font-bold uppercase tracking-wider ${
-                                product.type === 'service' 
-                                  ? 'bg-blue-500/10 text-blue-600 border-none' 
-                                  : 'bg-orange-500/10 text-orange-600 border-none'
-                              }`}>
-                                {product.type === 'service' ? 'Service' : 'Product'}
-                              </Badge>
+                              <div className="flex gap-2">
+                                {product.is_featured && (
+                                  <Badge className="bg-yellow-500/10 text-yellow-600 border-none text-[9px] font-bold uppercase tracking-wider">
+                                    ⭐ Featured
+                                  </Badge>
+                                )}
+                                <Badge className={`text-[9px] font-bold uppercase tracking-wider ${
+                                  product.type === 'service' 
+                                    ? 'bg-blue-500/10 text-blue-600 border-none' 
+                                    : 'bg-orange-500/10 text-orange-600 border-none'
+                                }`}>
+                                  {product.type === 'service' ? 'Service' : 'Product'}
+                                </Badge>
+                              </div>
                             </div>
                             <p className="text-lg font-bold text-green-600">
                               {product.pricing_mode === 'free' 

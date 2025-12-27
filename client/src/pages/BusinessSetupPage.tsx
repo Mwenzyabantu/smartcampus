@@ -33,6 +33,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { CampusMap, type CampusMapHandle } from "@/components/CampusMap";
+import { MapControls } from "@/components/MapControls";
 
 export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () => void; onViewMap?: () => void }) {
   const { toast } = useToast();
@@ -652,6 +653,14 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                   <MapPin className="h-4 w-4" />
                 </div>
                 <p className="text-xs font-medium">Tap anywhere on the map to select your location</p>
+              </div>
+              <div className="absolute top-24 right-4 z-[20]">
+                <MapControls
+                  onZoomIn={() => mapRef.current?.zoomIn()}
+                  onZoomOut={() => mapRef.current?.zoomOut()}
+                  onLocate={() => mapRef.current?.centerOnUser()}
+                  onLayerSwitch={() => mapRef.current?.switchLayer()}
+                />
               </div>
             </div>
             <div className="flex gap-3">

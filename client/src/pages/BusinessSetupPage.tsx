@@ -536,6 +536,77 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                         updateField("products", newProducts);
                       }}
                     />
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
+                        Images
+                      </label>
+                      <input
+                        type="url"
+                        className="h-10 w-full bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
+                        placeholder="Image URL or paste base64"
+                        onPaste={(e) => {
+                          const pastedText = e.clipboardData.getData('text');
+                          const newProducts = [...formData.products];
+                          if (!newProducts[i].images) {
+                            newProducts[i].images = [];
+                          }
+                          if (pastedText && !newProducts[i].images.includes(pastedText)) {
+                            newProducts[i].images.push(pastedText);
+                          }
+                          updateField("products", newProducts);
+                          e.currentTarget.value = '';
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            const url = e.currentTarget.value.trim();
+                            if (url) {
+                              const newProducts = [...formData.products];
+                              if (!newProducts[i].images) {
+                                newProducts[i].images = [];
+                              }
+                              if (!newProducts[i].images.includes(url)) {
+                                newProducts[i].images.push(url);
+                              }
+                              updateField("products", newProducts);
+                              e.currentTarget.value = '';
+                            }
+                          }
+                        }}
+                      />
+                      {p.images && p.images.length > 0 && (
+                        <div className="space-y-2">
+                          <p className="text-[10px] font-bold text-muted-foreground/60">
+                            {p.images.length} image{p.images.length !== 1 ? 's' : ''} added
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {p.images.map((img: string, imgIdx: number) => (
+                              <div key={imgIdx} className="relative h-16 w-16 rounded-lg overflow-hidden border border-muted/30 bg-muted/10">
+                                <img
+                                  src={img}
+                                  className="w-full h-full object-cover"
+                                  alt={`Image ${imgIdx + 1}`}
+                                  onError={(e) => {
+                                    e.currentTarget.src = '';
+                                    e.currentTarget.classList.add('hidden');
+                                  }}
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const newProducts = [...formData.products];
+                                    newProducts[i].images.splice(imgIdx, 1);
+                                    updateField("products", newProducts);
+                                  }}
+                                  className="absolute inset-0 bg-destructive/0 hover:bg-destructive/80 opacity-0 hover:opacity-100 flex items-center justify-center transition-all text-white text-xs font-bold"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </Card>
               ))}
@@ -551,6 +622,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                     price: "",
                     description: "",
                     category: "",
+                    images: [] as string[],
                   };
                   updateField("products", [...formData.products, newProduct]);
                 }}
@@ -1104,21 +1176,45 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                       return product ? (
                         <div className="p-6 space-y-4">
                           <div className="aspect-square bg-muted/30 rounded-xl border border-primary/5 flex items-center justify-center overflow-hidden">
-                            {product.image ? (
+                            {product.images && product.images.length > 0 ? (
                               <img
-                                src={product.image}
+                                src={product.images[0]}
                                 className="w-full h-full object-cover"
                                 alt={product.name}
+                                onError={(e) => {
+                                  e.currentTarget.style.display = 'none';
+                                }}
                               />
                             ) : (
                               <div className="flex flex-col items-center gap-2 text-muted-foreground/20">
                                 <ImageIcon className="h-16 w-16" />
                                 <span className="text-[10px] font-bold uppercase tracking-tighter">
-                                  Product Image
+                                  {product.type === 'service' ? 'Service Image' : 'Product Image'}
                                 </span>
                               </div>
                             )}
                           </div>
+                          {product.images && product.images.length > 1 && (
+                            <div className="space-y-1">
+                              <p className="text-[9px] font-bold uppercase text-muted-foreground/60 tracking-wider">
+                                Additional Images
+                              </p>
+                              <div className="flex gap-2 overflow-x-auto pb-1">
+                                {product.images.slice(1).map((img: string, idx: number) => (
+                                  <div key={idx} className="h-12 w-12 rounded-lg flex-shrink-0 overflow-hidden border border-muted/20 bg-muted/10">
+                                    <img
+                                      src={img}
+                                      className="w-full h-full object-cover"
+                                      alt={`Additional ${idx + 1}`}
+                                      onError={(e) => {
+                                        e.currentTarget.style.display = 'none';
+                                      }}
+                                    />
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
                           <div className="space-y-2">
                             <div className="flex items-center justify-between gap-4">
                               <h3 className="text-xl font-bold truncate leading-tight">

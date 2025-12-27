@@ -648,20 +648,67 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                         </div>
                       )}
                     </div>
-                    <div className="flex items-center justify-between p-3 bg-muted/20 rounded-lg border border-muted/20">
-                      <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest cursor-pointer">
-                        Featured
-                      </label>
-                      <input
-                        type="checkbox"
-                        checked={p.is_featured || false}
-                        onChange={(e) => {
-                          const newProducts = [...formData.products];
-                          newProducts[i].is_featured = e.target.checked;
-                          updateField("products", newProducts);
-                        }}
-                        className="h-4 w-4 rounded cursor-pointer"
-                      />
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between p-3 bg-muted/20 rounded-lg border border-muted/20">
+                        <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest cursor-pointer">
+                          Featured
+                        </label>
+                        <input
+                          type="checkbox"
+                          checked={p.is_featured || false}
+                          onChange={(e) => {
+                            const newProducts = [...formData.products];
+                            newProducts[i].is_featured = e.target.checked;
+                            updateField("products", newProducts);
+                          }}
+                          className="h-4 w-4 rounded cursor-pointer"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
+                          Availability
+                        </label>
+                        <select
+                          value={p.availability_status || 'in_stock'}
+                          onChange={(e) => {
+                            const newProducts = [...formData.products];
+                            newProducts[i].availability_status = e.target.value as any;
+                            updateField("products", newProducts);
+                          }}
+                          className="h-10 w-full px-3 bg-background border rounded-lg text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
+                        >
+                          <option value="in_stock">In Stock</option>
+                          <option value="limited">Limited Stock</option>
+                          <option value="out_of_stock">Out of Stock</option>
+                        </select>
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
+                          Badges
+                        </label>
+                        <div className="grid grid-cols-2 gap-2">
+                          {['new', 'popular', 'best_value', 'limited_offer'].map((badge) => (
+                            <label key={badge} className="flex items-center gap-2 p-2 bg-muted/10 rounded-lg border border-muted/20 cursor-pointer hover:bg-muted/20 transition-colors">
+                              <input
+                                type="checkbox"
+                                checked={(p.badges || []).includes(badge as any)}
+                                onChange={(e) => {
+                                  const newProducts = [...formData.products];
+                                  if (!newProducts[i].badges) newProducts[i].badges = [];
+                                  if (e.target.checked) {
+                                    newProducts[i].badges.push(badge as any);
+                                  } else {
+                                    newProducts[i].badges = newProducts[i].badges.filter((b: string) => b !== badge);
+                                  }
+                                  updateField("products", newProducts);
+                                }}
+                                className="h-4 w-4 rounded cursor-pointer"
+                              />
+                              <span className="text-xs font-bold capitalize">{badge.replace('_', ' ')}</span>
+                            </label>
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </Card>
@@ -681,6 +728,8 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                     category: "",
                     images: [] as string[],
                     is_featured: false,
+                    availability_status: "in_stock" as const,
+                    badges: [] as any[],
                   };
                   updateField("products", [...formData.products, newProduct]);
                 }}
@@ -1278,12 +1327,22 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                               <h3 className="text-xl font-bold truncate leading-tight">
                                 {product.name || "Product Name"}
                               </h3>
-                              <div className="flex gap-2">
+                              <div className="flex gap-2 flex-wrap">
                                 {product.is_featured && (
                                   <Badge className="bg-yellow-500/10 text-yellow-600 border-none text-[9px] font-bold uppercase tracking-wider">
                                     ⭐ Featured
                                   </Badge>
                                 )}
+                                {product.badges && product.badges.map((badge: string) => (
+                                  <Badge key={badge} className={`text-[9px] font-bold uppercase tracking-wider border-none ${
+                                    badge === 'new' ? 'bg-blue-500/10 text-blue-600' :
+                                    badge === 'popular' ? 'bg-pink-500/10 text-pink-600' :
+                                    badge === 'best_value' ? 'bg-green-500/10 text-green-600' :
+                                    badge === 'limited_offer' ? 'bg-red-500/10 text-red-600' : ''
+                                  }`}>
+                                    {badge === 'new' ? '🆕' : badge === 'popular' ? '🔥' : badge === 'best_value' ? '💎' : '⏰'} {badge.replace('_', ' ')}
+                                  </Badge>
+                                ))}
                                 <Badge className={`text-[9px] font-bold uppercase tracking-wider ${
                                   product.type === 'service' 
                                     ? 'bg-blue-500/10 text-blue-600 border-none' 
@@ -1309,10 +1368,15 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                           <div className="pt-4 border-t space-y-3">
                             <div className="flex items-center justify-between">
                               <span className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
-                                Status
+                                Stock
                               </span>
-                              <Badge className="bg-purple-500/10 text-purple-600 border-none text-[9px] font-bold">
-                                Available
+                              <Badge className={`border-none text-[9px] font-bold ${
+                                product.availability_status === 'in_stock' ? 'bg-green-500/10 text-green-600' :
+                                product.availability_status === 'limited' ? 'bg-yellow-500/10 text-yellow-600' :
+                                'bg-red-500/10 text-red-600'
+                              }`}>
+                                {product.availability_status === 'in_stock' ? 'In Stock' :
+                                 product.availability_status === 'limited' ? 'Limited' : 'Out of Stock'}
                               </Badge>
                             </div>
                             <div className="flex items-center justify-between">

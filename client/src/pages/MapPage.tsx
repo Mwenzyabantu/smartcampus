@@ -48,6 +48,7 @@ export default function MapPage() {
   const [, setLocation] = useLocation();
   const [pinCoordinates, setPinCoordinates] = useState<[number, number] | null>(null);
   const [shouldShowBusinessPin, setShouldShowBusinessPin] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
   
   // Check for business pin coordinates initially (synchronously)
   const [hasPinFromStorage] = useState(() => {
@@ -63,20 +64,22 @@ export default function MapPage() {
         const coords = JSON.parse(storedCoords);
         setPinCoordinates([coords.lat, coords.lng]);
         setShouldShowBusinessPin(true);
-        // Clear it after use
-        localStorage.removeItem('businessPinCoords');
+        // Don't clear yet - wait until pin is actually dropped
       } catch (e) {
         console.log('Could not parse stored coordinates');
+        localStorage.removeItem('businessPinCoords');
       }
     }
   }, []);
   
   // Drop pin when coordinates are available and map is ready
   useEffect(() => {
-    if (pinCoordinates && mapRef.current) {
+    if (pinCoordinates && mapReady && mapRef.current) {
       mapRef.current.dropPin(pinCoordinates);
+      // Clear localStorage after successfully dropping the pin
+      localStorage.removeItem('businessPinCoords');
     }
-  }, [pinCoordinates]);
+  }, [pinCoordinates, mapReady]);
 
   const [selectedLocation, setSelectedLocation] = useState<MapLocation | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -181,6 +184,17 @@ export default function MapPage() {
       localStorage.setItem('mapCenter', JSON.stringify(mapCenter));
     }
   }, [mapCenter]);
+
+  // Mark map as ready when center is set and loading is done
+  useEffect(() => {
+    if (mapCenter && !isLoading && !isGettingLocation) {
+      // Give a small delay to ensure map DOM is fully rendered
+      const timer = setTimeout(() => {
+        setMapReady(true);
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [mapCenter, isLoading, isGettingLocation]);
 
   // Helper function to calculate distance between two coordinates in meters
   const calculateDistance = (coord1: [number, number], coord2: [number, number]) => {

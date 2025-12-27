@@ -20,6 +20,9 @@ export const userRoleEnum = pgEnum("user_role", ["admin", "business_owner", "eve
 // Status enums for content moderation
 export const businessStatusEnum = pgEnum("business_status", ["draft", "pending", "live", "rejected", "banned"]);
 export const eventStatusEnum = pgEnum("event_status", ["draft", "pending", "live", "rejected", "cancelled"]);
+export const productTypeEnum = pgEnum("product_type", ["product", "service"]);
+export const pricingTypeEnum = pgEnum("pricing_type", ["fixed", "starting_from", "negotiable", "free"]);
+export const availabilityEnum = pgEnum("availability", ["in_stock", "out_of_stock", "limited"]);
 
 // User storage table
 export const users = pgTable("users", {
@@ -77,11 +80,19 @@ export const businesses = pgTable("businesses", {
 export const products = pgTable("products", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   businessId: varchar("business_id").notNull().references(() => businesses.id),
+  type: productTypeEnum("type").notNull(),
   name: text("name").notNull(),
   description: text("description"),
-  category: text("category"),
+  category: text("category").notNull(),
+  subcategory: text("subcategory"),
+  pricingType: pricingTypeEnum("pricing_type").notNull().default("fixed"),
   price: decimal("price", { precision: 10, scale: 2 }),
+  availability: availabilityEnum("availability"),
+  stock: integer("stock"),
+  duration: text("duration"),
   images: text("images").array(),
+  isFeatured: boolean("is_featured").default(false),
+  status: businessStatusEnum("status").notNull().default("draft"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -96,7 +107,29 @@ export const businessGallery = pgTable("business_gallery", {
 export const insertProductSchema = createInsertSchema(products).omit({
   id: true,
   createdAt: true,
-});
+}).refine(
+  (data) => {
+    if (data.type === "product") {
+      return data.stock !== undefined && data.stock !== null;
+    }
+    return true;
+  },
+  {
+    message: "Stock is required for products",
+    path: ["stock"],
+  }
+).refine(
+  (data) => {
+    if (data.type === "service") {
+      return data.duration !== undefined && data.duration !== null;
+    }
+    return true;
+  },
+  {
+    message: "Duration is required for services",
+    path: ["duration"],
+  }
+);
 
 export const insertBusinessGallerySchema = createInsertSchema(businessGallery).omit({
   id: true,

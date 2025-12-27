@@ -9,6 +9,7 @@ import {
   insertEventSchema, 
   insertLocationSchema,
   insertRoomRatingSchema,
+  insertProductSchema,
   signupSchema,
   loginSchema,
   type User

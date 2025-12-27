@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { CampusMap, MapLocation, CampusMapHandle, RouteData } from "@/components/CampusMap";
 import { SearchBar } from "@/components/SearchBar";
 import { MapControls } from "@/components/MapControls";
@@ -44,6 +45,27 @@ function getLocationTypeLabel(type: 'building' | 'room' | 'business') {
 export default function MapPage() {
   const mapRef = useRef<CampusMapHandle>(null);
   const { user } = useAuth();
+  const [, setLocation] = useLocation();
+  const [pinCoordinates, setPinCoordinates] = useState<[number, number] | null>(null);
+  
+  // Get coordinates from URL query params
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const lat = params.get('lat');
+    const lng = params.get('lng');
+    if (lat && lng) {
+      const coords: [number, number] = [parseFloat(lat), parseFloat(lng)];
+      setPinCoordinates(coords);
+    }
+  }, []);
+  
+  // Drop pin when coordinates are available and map is ready
+  useEffect(() => {
+    if (pinCoordinates && mapRef.current) {
+      mapRef.current.dropPin(pinCoordinates);
+    }
+  }, [pinCoordinates]);
+
   const [selectedLocation, setSelectedLocation] = useState<MapLocation | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [ratingDialogOpen, setRatingDialogOpen] = useState(false);

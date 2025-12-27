@@ -81,6 +81,7 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
     const map = useRef<mapboxgl.Map | null>(null);
     const userMarker = useRef<mapboxgl.Marker | null>(null);
     const tempMarker = useRef<mapboxgl.Marker | null>(null);
+    const pinMarkerRef = useRef<mapboxgl.Marker | null>(null);
     const [currentStyle, setCurrentStyle] = useState<MapStyle>('streets');
     const markersRef = useRef<mapboxgl.Marker[]>([]);
     const directionsLayerId = 'directions-route';
@@ -715,6 +716,34 @@ export const CampusMap = forwardRef<CampusMapHandle, CampusMapProps>(
       addLocationByClick: (callback: (coordinates: [number, number]) => void) => {
         clickCallbackRef.current = callback;
         setIsPinPickerActive(true);
+      },
+      dropPin: (coordinates: [number, number]) => {
+        if (!map.current) return;
+        // Clear existing pin if any
+        if (pinMarkerRef.current) {
+          pinMarkerRef.current.remove();
+        }
+        // Create new pin marker
+        const el = document.createElement('div');
+        el.className = 'pin-marker';
+        el.style.width = '32px';
+        el.style.height = '32px';
+        el.style.borderRadius = '50% 50% 50% 0';
+        el.style.transform = 'rotate(-45deg)';
+        el.style.backgroundColor = '#dc2626';
+        el.style.border = '3px solid white';
+        el.style.boxShadow = '0 4px 8px rgba(0,0,0,0.3)';
+        
+        pinMarkerRef.current = new mapboxgl.Marker({ element: el })
+          .setLngLat([coordinates[1], coordinates[0]])
+          .addTo(map.current);
+        
+        // Fly to the pin location
+        map.current.flyTo({
+          center: [coordinates[1], coordinates[0]],
+          zoom: 18,
+          essential: true,
+        });
       },
     }));
 

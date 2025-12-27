@@ -16,7 +16,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
@@ -32,7 +32,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { CampusMap } from "@/components/CampusMap";
+import { CampusMap, type CampusMapHandle } from "@/components/CampusMap";
 
 export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   const { toast } = useToast();
@@ -959,8 +959,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                               size="sm" 
                               className="h-7 px-3 text-[10px] font-bold rounded-lg border-green-600/20 text-green-600 hover:bg-green-600/5 shrink-0"
                               onClick={() => {
-                                setMapCenter([parseFloat(formData.latitude), parseFloat(formData.longitude)]);
-                                setStep(5);
+                                setLocation(`/map?lat=${formData.latitude}&lng=${formData.longitude}`);
                               }}
                             >
                               See on Map

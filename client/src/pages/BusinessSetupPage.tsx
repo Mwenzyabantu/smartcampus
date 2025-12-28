@@ -659,22 +659,6 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                         </div>
                       )}
                     </div>
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between p-3 bg-muted/20 rounded-lg border border-muted/20">
-                        <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest cursor-pointer">
-                          Featured
-                        </label>
-                        <input
-                          type="checkbox"
-                          checked={p.is_featured || false}
-                          onChange={(e) => {
-                            const newProducts = [...formData.products];
-                            newProducts[i].is_featured = e.target.checked;
-                            updateField("products", newProducts);
-                          }}
-                          className="h-4 w-4 rounded cursor-pointer"
-                        />
-                      </div>
                       <div className="space-y-2">
                         <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
                           Availability
@@ -738,7 +722,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                     description: "",
                     category: "",
                     images: [] as string[],
-                    is_featured: false,
+                    is_featured: true,
                     availability_status: "in_stock" as const,
                     badges: [] as any[],
                   };

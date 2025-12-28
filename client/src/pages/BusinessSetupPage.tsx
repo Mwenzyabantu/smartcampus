@@ -23,6 +23,8 @@ import {
   Trash2,
   Maximize2,
   X,
+  MessageCircle,
+  Phone,
 } from "lucide-react";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { Card } from "@/components/ui/card";

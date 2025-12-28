@@ -216,7 +216,7 @@ function ProductImageSlideshow({ images, name }: { images: string[]; name: strin
   );
 }
 
-function ProductCardImageMiniSlideshow({ images }: { images: string[] }) {
+function ProductCardImageMiniSlideshow({ images, name, price }: { images: string[]; name: string; price: string }) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
@@ -228,14 +228,22 @@ function ProductCardImageMiniSlideshow({ images }: { images: string[] }) {
   }, [images.length]);
 
   return (
-    <div className="w-full h-full relative overflow-hidden rounded-lg">
+    <div className="w-full h-full relative overflow-hidden rounded-lg group">
       <img
         src={images[currentIndex]}
-        className="w-full h-full object-cover transition-opacity duration-500"
+        className="w-full h-full object-cover transition-opacity duration-500 group-hover:scale-105 transition-transform duration-500"
         alt="Product Preview"
       />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-2">
+        <p className="text-[10px] font-bold text-white truncate leading-tight">
+          {name || "Product Name"}
+        </p>
+        <p className="text-[9px] text-green-400 font-bold">
+          {price ? `K${price}` : "Free/Ask"}
+        </p>
+      </div>
       {images.length > 1 && (
-        <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex gap-0.5">
+        <div className="absolute top-1 left-1/2 -translate-x-1/2 flex gap-0.5">
           {images.map((_, idx) => (
             <div
               key={idx}
@@ -1675,24 +1683,25 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                                 return visibleProducts.map((p: any) => (
                                   <div
                                     key={p.id}
-                                    className="p-2 bg-muted/30 rounded-xl border border-primary/5 hover:bg-muted/50 transition-colors cursor-pointer animate-in fade-in duration-500 flex flex-col gap-2"
+                                    className="relative h-20 bg-muted/30 rounded-xl border border-primary/5 hover:bg-muted/50 transition-all cursor-pointer overflow-hidden animate-in fade-in duration-500 active:scale-[0.98]"
                                     onClick={() => setPreviewCardType(p.id)}
                                   >
-                                    <div className="aspect-square w-full bg-muted/20 rounded-lg overflow-hidden flex items-center justify-center">
-                                      {p.images && p.images.length > 0 ? (
-                                        <ProductCardImageMiniSlideshow images={p.images} />
-                                      ) : (
-                                        <ImageIcon className="h-4 w-4 text-muted-foreground/20" />
-                                      )}
-                                    </div>
-                                    <div className="min-w-0">
-                                      <p className="text-[11px] font-bold truncate mb-0.5">
-                                        {p.name || "Product Name"}
-                                      </p>
-                                      <p className="text-[10px] text-green-600 font-bold">
-                                        {p.price ? `K${p.price}` : "Free/Ask"}
-                                      </p>
-                                    </div>
+                                    {p.images && p.images.length > 0 ? (
+                                      <ProductCardImageMiniSlideshow 
+                                        images={p.images} 
+                                        name={p.name}
+                                        price={p.price}
+                                      />
+                                    ) : (
+                                      <div className="w-full h-full p-3 flex flex-col justify-center">
+                                        <p className="text-[11px] font-bold truncate mb-1">
+                                          {p.name || "Product Name"}
+                                        </p>
+                                        <p className="text-[10px] text-green-600 font-bold">
+                                          {p.price ? `K${p.price}` : "Free/Ask"}
+                                        </p>
+                                      </div>
+                                    )}
                                   </div>
                                 ));
                               })()

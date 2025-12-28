@@ -1252,7 +1252,16 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                   <PhoneInput
                     defaultCountry="ZM"
                     value={formData.whatsapp}
-                    onChange={(val) => updateField("whatsapp", val || "")}
+                    onChange={(val) => {
+                      if (!val) return;
+                      // Don't allow deleting the country code if it's there
+                      if (formData.whatsapp && val.length < formData.whatsapp.length && !val.includes('+')) {
+                         return;
+                      }
+                      const digits = (val || "").replace(/\D/g, "");
+                      if (digits.length > 12) return;
+                      updateField("whatsapp", val || "");
+                    }}
                     className="h-12 w-full bg-background border rounded-lg px-4 focus-within:ring-2 focus-within:ring-primary/20 transition-all font-medium"
                     placeholder="Enter WhatsApp number"
                   />
@@ -1264,7 +1273,15 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                   <PhoneInput
                     defaultCountry="ZM"
                     value={formData.phone}
-                    onChange={(val) => updateField("phone", val || "")}
+                    onChange={(val) => {
+                      if (!val) return;
+                      if (formData.phone && val.length < formData.phone.length && !val.includes('+')) {
+                         return;
+                      }
+                      const digits = (val || "").replace(/\D/g, "");
+                      if (digits.length > 12) return;
+                      updateField("phone", val || "");
+                    }}
                     className="h-12 w-full bg-background border rounded-lg px-4 focus-within:ring-2 focus-within:ring-primary/20 transition-all font-medium"
                     placeholder="Enter phone number"
                   />

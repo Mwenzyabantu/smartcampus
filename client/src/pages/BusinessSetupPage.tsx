@@ -1253,28 +1253,22 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                     defaultCountry="ZM"
                     value={formData.whatsapp}
                     onChange={(val) => {
-                      // val from react-phone-number-input always includes the country code if it's set
-                      // If user tries to delete the country code part (e.g. they typed +26 but ZM is +260)
-                      // we should prevent the update if it doesn't start with the required prefix or is too short.
+                      // If val is undefined or null (cleared), don't update if we want to enforce prefix
+                      // But for other countries, we need to let it update.
                       
-                      // For Zambia (+260), the prefix is +260
-                      const prefix = "+260";
-                      
-                      // If someone tries to clear it or it doesn't start with prefix, restore prefix
-                      if (!val || !val.startsWith(prefix)) {
-                        updateField("whatsapp", prefix);
-                        return;
+                      if (val) {
+                        const digits = val.replace(/\D/g, "");
+                        // Strictly enforce 9 digits after country code. 
+                        // Zambia (+260) is 3 digits. 3 + 9 = 12 total digits.
+                        // We use a safe upper bound since country codes vary.
+                        if (digits.length > 15) return;
+                        
+                        // If it's Zambia, we can be strict
+                        if (val.startsWith('+260') && digits.length > 12) return;
                       }
 
-                      const digits = val.replace(/\D/g, "");
-                      // Zambia (+260) + 9 digits = 12 total digits.
-                      if (digits.length > 12) {
-                        return;
-                      }
-                      
-                      updateField("whatsapp", val);
+                      updateField("whatsapp", val || "");
                     }}
-                    maxLength={16}
                     className="h-12 w-full bg-background border rounded-lg px-4 focus-within:ring-2 focus-within:ring-primary/20 transition-all font-medium"
                     placeholder="Enter WhatsApp number"
                   />
@@ -1287,21 +1281,13 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                     defaultCountry="ZM"
                     value={formData.phone}
                     onChange={(val) => {
-                      const prefix = "+260";
-                      
-                      if (!val || !val.startsWith(prefix)) {
-                        updateField("phone", prefix);
-                        return;
+                      if (val) {
+                        const digits = val.replace(/\D/g, "");
+                        if (digits.length > 15) return;
+                        if (val.startsWith('+260') && digits.length > 12) return;
                       }
-
-                      const digits = val.replace(/\D/g, "");
-                      if (digits.length > 12) {
-                        return;
-                      }
-                      
-                      updateField("phone", val);
+                      updateField("phone", val || "");
                     }}
-                    maxLength={16}
                     className="h-12 w-full bg-background border rounded-lg px-4 focus-within:ring-2 focus-within:ring-primary/20 transition-all font-medium"
                     placeholder="Enter phone number"
                   />

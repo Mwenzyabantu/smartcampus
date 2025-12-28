@@ -300,6 +300,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
   const [showConfirmLocation, setShowConfirmLocation] = useState(false);
   const [tempCoords, setTempCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [previewCardType, setPreviewCardType] = useState<'business' | string>('business');
+  const [showCustomerView, setShowCustomerView] = useState(false);
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [showAllProducts, setShowAllProducts] = useState(false);
   const [formData, setFormData] = useState({
@@ -1702,6 +1703,63 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                 </div>
 
                 <Card className="overflow-hidden shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border-none ring-1 ring-black/5 bg-background transition-all duration-500">
+                  <div className="p-3 border-b bg-muted/20 flex items-center justify-between">
+                    <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
+                      Live Preview
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className={`h-7 px-3 text-[10px] font-bold rounded-full transition-all ${
+                          !showCustomerView 
+                            ? "bg-primary text-primary-foreground" 
+                            : "text-muted-foreground hover:bg-muted"
+                        }`}
+                        onClick={() => setShowCustomerView(false)}
+                      >
+                        Builder
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className={`h-7 px-3 text-[10px] font-bold rounded-full transition-all ${
+                          showCustomerView 
+                            ? "bg-primary text-primary-foreground" 
+                            : "text-muted-foreground hover:bg-muted"
+                        }`}
+                        onClick={() => setShowCustomerView(true)}
+                      >
+                        Customer
+                      </Button>
+                    </div>
+                  </div>
+                  {showCustomerView && (
+                    <div className="px-6 pt-6 pb-2 animate-in fade-in slide-in-from-top-2 duration-300">
+                      <div className="flex items-center gap-4">
+                        <div className="h-14 w-14 rounded-2xl bg-muted border border-primary/5 overflow-hidden shrink-0 shadow-sm">
+                          {formData.logo ? (
+                            <img src={formData.logo} className="h-full w-full object-cover" alt="Logo" />
+                          ) : (
+                            <div className="h-full w-full flex items-center justify-center text-muted-foreground/30 uppercase text-[8px] font-bold">Logo</div>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <h2 className="text-xl font-bold truncate leading-tight">{formData.name || "Business Name"}</h2>
+                          <div className="flex items-center gap-2 mt-1">
+                            <Badge variant="outline" className="text-[9px] h-4 border-green-600/20 text-green-600 bg-green-600/5">{isCurrentlyOpen ? "Open Now" : "Closed"}</Badge>
+                            <span className="text-[10px] text-muted-foreground font-medium truncate">{formData.locationName || "Location not set"}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="mt-4 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                        <Badge variant="outline" className="h-6 rounded-full px-3 text-[10px] whitespace-nowrap bg-muted/30">All</Badge>
+                        {Array.from(new Set(formData.products.map(p => p.category).filter(Boolean))).map(cat => (
+                          <Badge key={cat} variant="outline" className="h-6 rounded-full px-3 text-[10px] whitespace-nowrap">{cat}</Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   {previewCardType === 'business' ? (
                     <>
                       <div className="relative aspect-video bg-muted/30 flex items-center justify-center group overflow-hidden">

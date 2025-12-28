@@ -143,36 +143,39 @@ function ProductImageSlideshow({ images, name }: { images: string[]; name: strin
       )}
 
       <Dialog open={showMagnified} onOpenChange={setShowMagnified}>
-        <DialogContent className="max-w-4xl p-0 overflow-hidden bg-black/95 border-none shadow-2xl rounded-2xl">
-          <div className="relative aspect-square sm:aspect-video flex items-center justify-center group">
-            <img
-              src={images[currentIndex]}
-              className="w-full h-full object-contain"
-              alt={`${name} - Magnified ${currentIndex + 1}`}
-            />
+        <DialogContent className="max-w-[95vw] sm:max-w-4xl p-0 overflow-hidden bg-black/95 border-none shadow-2xl rounded-2xl">
+          <div className="relative aspect-square sm:aspect-video flex items-center justify-between group px-4 sm:px-12 bg-black">
+            {images.length > 1 && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-12 w-12 bg-white/20 hover:bg-white/40 text-white rounded-full backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 shadow-lg z-50 shrink-0"
+                onClick={prevImage}
+              >
+                <ChevronLeft className="h-8 w-8 drop-shadow-lg" />
+              </Button>
+            )}
+
+            <div className="flex-1 h-full flex items-center justify-center overflow-hidden">
+              <img
+                src={images[currentIndex]}
+                className="max-w-full max-h-full object-contain"
+                alt={`${name} - Magnified ${currentIndex + 1}`}
+              />
+            </div>
             
             {images.length > 1 && (
-              <>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="absolute left-0 top-1/2 -translate-y-1/2 h-full w-16 hover:bg-white/10 text-white rounded-none backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all duration-300 z-50 flex items-center justify-center"
-                  onClick={prevImage}
-                >
-                  <ChevronLeft className="h-10 w-10 drop-shadow-lg" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="absolute right-0 top-1/2 -translate-y-1/2 h-full w-16 hover:bg-white/10 text-white rounded-none backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all duration-300 z-50 flex items-center justify-center"
-                  onClick={nextImage}
-                >
-                  <ChevronRight className="h-10 w-10 drop-shadow-lg" />
-                </Button>
-              </>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-12 w-12 bg-white/20 hover:bg-white/40 text-white rounded-full backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 shadow-lg z-50 shrink-0"
+                onClick={nextImage}
+              >
+                <ChevronRight className="h-8 w-8 drop-shadow-lg" />
+              </Button>
             )}
             
-            <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity z-[60]">
               <Button
                 variant="outline"
                 size="sm"

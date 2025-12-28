@@ -1258,8 +1258,27 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                       if (formData.whatsapp && val.length < formData.whatsapp.length && !val.includes('+')) {
                          return;
                       }
-                      const digits = (val || "").replace(/\D/g, "");
-                      if (digits.length > 12) return;
+                      
+                      // For Zambia (+260), it's 3 digits. 3 + 9 = 12 total digits.
+                      // For general case, we check if it already has the 9 digits after code.
+                      const digits = val.replace(/\D/g, "");
+                      
+                      // If it's Zambia specifically
+                      if (val.startsWith('+260') && digits.length > 12) return;
+                      
+                      // If it's a generic country code, we check if the digits after '+' exceed a reasonable limit
+                      // But the requirement says "9 numbers" after country code.
+                      // Most country codes are 1-3 digits. 
+                      // Let's use the previous length check but make it stricter.
+                      if (formData.whatsapp && val.length > formData.whatsapp.length) {
+                        const previousDigits = formData.whatsapp.replace(/\D/g, "");
+                        const currentDigits = val.replace(/\D/g, "");
+                        
+                        // If we already have 12 digits (assuming 3 for +260 and 9 for local), don't allow more
+                        if (val.startsWith('+260') && previousDigits.length >= 12) return;
+                        // For other countries, we can't be as precise without a library, but +260 is the default.
+                      }
+
                       updateField("whatsapp", val || "");
                     }}
                     className="h-12 w-full bg-background border rounded-lg px-4 focus-within:ring-2 focus-within:ring-primary/20 transition-all font-medium"
@@ -1278,8 +1297,13 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                       if (formData.phone && val.length < formData.phone.length && !val.includes('+')) {
                          return;
                       }
-                      const digits = (val || "").replace(/\D/g, "");
-                      if (digits.length > 12) return;
+                      const digits = val.replace(/\D/g, "");
+                      if (val.startsWith('+260') && digits.length > 12) return;
+                      
+                      if (formData.phone && val.length > formData.phone.length) {
+                        const previousDigits = formData.phone.replace(/\D/g, "");
+                        if (val.startsWith('+260') && previousDigits.length >= 12) return;
+                      }
                       updateField("phone", val || "");
                     }}
                     className="h-12 w-full bg-background border rounded-lg px-4 focus-within:ring-2 focus-within:ring-primary/20 transition-all font-medium"

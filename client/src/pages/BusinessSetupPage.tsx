@@ -1883,9 +1883,6 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
 
                         <div className="pt-6 border-t flex items-center justify-between">
                           <div className="flex gap-2">
-                            <div className="h-8 w-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-600">
-                              <Store className="h-4 w-4" />
-                            </div>
                             {formData.latitude && formData.longitude ? (
                               <Button
                                 variant="outline"

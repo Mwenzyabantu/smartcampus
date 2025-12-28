@@ -281,9 +281,8 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
     extendedDescription: "",
     hours: "",
     isOpen: true,
-    whatsapp: "",
-    countryCode: "+260",
-    phone: "",
+    whatsapp: "+260",
+    phone: "+260",
     location: "",
     locationName: "",
     latitude: "",
@@ -1224,34 +1223,30 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
               <div className="space-y-2">
                 <label className="text-sm font-semibold">WhatsApp Number</label>
                 <div className="flex gap-2">
-                  <div className="relative">
-                    <input
-                      className="h-12 w-16 bg-muted rounded-lg flex items-center justify-center text-xs font-bold text-center border-none focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                      value={formData.countryCode}
-                      onChange={(e) => {
-                        let val = e.target.value;
-                        if (val && !val.startsWith('+')) val = '+' + val;
-                        updateField("countryCode", val);
-                      }}
-                      placeholder="+260"
-                    />
+                  <div className="h-12 w-12 bg-muted rounded-lg flex items-center justify-center shrink-0">
+                    <span className="text-lg">🇿🇲</span>
                   </div>
                   <input
-                    className="h-12 flex-1 bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                    className="h-12 flex-1 bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all font-medium"
                     value={formData.whatsapp}
                     onChange={(e) => updateField("whatsapp", e.target.value)}
-                    placeholder="97..."
+                    placeholder="+260..."
                   />
                 </div>
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-semibold">Phone Number</label>
-                <input
-                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                  value={formData.phone}
-                  onChange={(e) => updateField("phone", e.target.value)}
-                  placeholder="e.g. 097..."
-                />
+                <div className="flex gap-2">
+                  <div className="h-12 w-12 bg-muted rounded-lg flex items-center justify-center shrink-0">
+                    <span className="text-lg">🇿🇲</span>
+                  </div>
+                  <input
+                    className="h-12 flex-1 bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all font-medium"
+                    value={formData.phone}
+                    onChange={(e) => updateField("phone", e.target.value)}
+                    placeholder="+260..."
+                  />
+                </div>
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-semibold">

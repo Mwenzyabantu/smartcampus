@@ -1773,7 +1773,13 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between gap-2">
                               <h2 className="text-xl font-bold truncate leading-tight">{formData.name || "Business Name"}</h2>
-                              <Badge variant="outline" className="text-[9px] h-4 border-green-600/20 text-green-600 bg-green-600/5 shrink-0">{isCurrentlyOpen ? "Open Now" : "Closed"}</Badge>
+                              <Badge variant="outline" className={`text-[9px] h-4 shrink-0 ${
+                                isCurrentlyOpen 
+                                  ? "border-green-600/20 text-green-600 bg-green-600/5" 
+                                  : "border-red-600/20 text-red-600 bg-red-600/5"
+                              }`}>
+                                {isCurrentlyOpen ? "Open Now" : "Closed"}
+                              </Badge>
                             </div>
                             <div className="flex items-center gap-2 mt-1">
                               <MapPin className="h-3 w-3 text-muted-foreground" />

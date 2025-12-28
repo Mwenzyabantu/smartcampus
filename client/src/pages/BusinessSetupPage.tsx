@@ -216,17 +216,28 @@ function ProductImageSlideshow({ images, name }: { images: string[]; name: strin
   );
 }
 
+import zambiaFlag from "@assets/stock_images/zambia_flag_icon_cfd5923b.jpg";
+import southAfricaFlag from "@assets/stock_images/south_africa_flag_ic_5504f376.jpg";
+import nigeriaFlag from "@assets/stock_images/nigeria_flag_icon_5472c79c.jpg";
+import kenyaFlag from "@assets/stock_images/kenya_flag_icon_0ca6815c.jpg";
+import zimbabweFlag from "@assets/stock_images/zimbabwe_flag_icon_7137fcd5.jpg";
+import tanzaniaFlag from "@assets/stock_images/tanzania_flag_icon_41d49b95.jpg";
+import malawiFlag from "@assets/stock_images/malawi_flag_icon_7d2042b7.jpg";
+import botswanaFlag from "@assets/stock_images/botswana_flag_icon_0f7a19fd.jpg";
+import namibiaFlag from "@assets/stock_images/namibia_flag_icon_c1263b56.jpg";
+import angolaFlag from "@assets/stock_images/angola_flag_icon_b35dda77.jpg";
+
 const COUNTRIES = [
-  { name: "Zambia", code: "+260", flag: "🇿🇲" },
-  { name: "South Africa", code: "+27", flag: "🇿🇦" },
-  { name: "Nigeria", code: "+234", flag: "🇳🇬" },
-  { name: "Kenya", code: "+254", flag: "🇰🇪" },
-  { name: "Zimbabwe", code: "+263", flag: "🇿🇼" },
-  { name: "Tanzania", code: "+255", flag: "🇹🇿" },
-  { name: "Malawi", code: "+265", flag: "🇲🇼" },
-  { name: "Botswana", code: "+267", flag: "🇧🇼" },
-  { name: "Namibia", code: "+264", flag: "🇳🇦" },
-  { name: "Angola", code: "+244", flag: "🇦🇴" },
+  { name: "Zambia", code: "+260", flag: zambiaFlag },
+  { name: "South Africa", code: "+27", flag: southAfricaFlag },
+  { name: "Nigeria", code: "+234", flag: nigeriaFlag },
+  { name: "Kenya", code: "+254", flag: kenyaFlag },
+  { name: "Zimbabwe", code: "+263", flag: zimbabweFlag },
+  { name: "Tanzania", code: "+255", flag: tanzaniaFlag },
+  { name: "Malawi", code: "+265", flag: malawiFlag },
+  { name: "Botswana", code: "+267", flag: botswanaFlag },
+  { name: "Namibia", code: "+264", flag: namibiaFlag },
+  { name: "Angola", code: "+244", flag: angolaFlag },
   { name: "DR Congo", code: "+243", flag: "🇨🇩" },
   { name: "Uganda", code: "+256", flag: "🇺🇬" },
   { name: "Rwanda", code: "+250", flag: "🇷🇼" },
@@ -235,7 +246,7 @@ const COUNTRIES = [
   { name: "United Kingdom", code: "+44", flag: "🇬🇧" },
   { name: "India", code: "+91", flag: "🇮🇳" },
   { name: "China", code: "+86", flag: "🇨🇳" },
-].sort((a, b) => a.name === "Zambia" ? -1 : b.name === "Zambia" ? 1 : a.name.localeCompare(b.name));
+].sort((a, b) => a.name === "Zambia" ? -1 : b.name === "Zambia" ? 1 : a.name.localeCompare(a.name));
 
 function CountryCodeSelector({ 
   value, 
@@ -262,10 +273,14 @@ function CountryCodeSelector({
     <div className="relative">
       <Button
         variant="outline"
-        className="h-12 w-16 p-0 bg-muted rounded-lg flex items-center justify-center shrink-0 border-none hover:bg-muted/80 transition-all"
+        className="h-12 w-16 p-0 bg-muted rounded-lg flex items-center justify-center shrink-0 border-none hover:bg-muted/80 transition-all overflow-hidden"
         onClick={() => setOpen(!open)}
       >
-        <span className="text-xl">{selectedCountry.flag}</span>
+        {typeof selectedCountry.flag === 'string' ? (
+          <span className="text-xl">{selectedCountry.flag}</span>
+        ) : (
+          <img src={selectedCountry.flag} className="w-full h-full object-cover" alt={selectedCountry.name} />
+        )}
       </Button>
 
       {open && (
@@ -303,7 +318,13 @@ function CountryCodeSelector({
                     setSearch("");
                   }}
                 >
-                  <span className="text-lg">{c.flag}</span>
+                  <div className="h-6 w-8 bg-muted rounded overflow-hidden shrink-0 flex items-center justify-center">
+                    {typeof c.flag === 'string' ? (
+                      <span className="text-sm">{c.flag}</span>
+                    ) : (
+                      <img src={c.flag} className="w-full h-full object-cover" alt={c.name} />
+                    )}
+                  </div>
                   <div className="flex flex-col">
                     <span className="text-[11px] font-bold">{c.name}</span>
                     <span className="text-[10px] text-muted-foreground">{c.code}</span>

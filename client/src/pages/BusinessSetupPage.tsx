@@ -1181,68 +1181,68 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                         </div>
                       )}
                     </div>
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between p-3 bg-muted/20 rounded-lg border border-muted/20">
-                        <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest cursor-pointer">
-                          Featured
-                        </label>
-                        <input
-                          type="checkbox"
-                          checked={p.is_featured || false}
-                          onChange={(e) => {
-                            const newProducts = [...formData.products];
-                            newProducts[i].is_featured = e.target.checked;
-                            updateField("products", newProducts);
-                          }}
-                          className="h-4 w-4 rounded cursor-pointer"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
-                          Availability
-                        </label>
-                        <select
-                          value={p.availability_status || 'in_stock'}
-                          onChange={(e) => {
-                            const newProducts = [...formData.products];
-                            newProducts[i].availability_status = e.target.value as any;
-                            updateField("products", newProducts);
-                          }}
-                          className="h-10 w-full px-3 bg-background border rounded-lg text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
-                        >
-                          <option value="in_stock">In Stock</option>
-                          <option value="limited">Limited Stock</option>
-                          <option value="out_of_stock">Out of Stock</option>
-                        </select>
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
-                          Badges
-                        </label>
-                        <div className="grid grid-cols-2 gap-2">
-                          {['new', 'popular', 'best_value', 'limited_offer'].map((badge) => (
-                            <label key={badge} className="flex items-center gap-2 p-2 bg-muted/10 rounded-lg border border-muted/20 cursor-pointer hover:bg-muted/20 transition-colors">
-                              <input
-                                type="checkbox"
-                                checked={(p.badges || []).includes(badge as any)}
-                                onChange={(e) => {
-                                  const newProducts = [...formData.products];
-                                  if (!newProducts[i].badges) newProducts[i].badges = [];
-                                  if (e.target.checked) {
-                                    newProducts[i].badges.push(badge as any);
-                                  } else {
-                                    newProducts[i].badges = newProducts[i].badges.filter((b: string) => b !== badge);
-                                  }
-                                  updateField("products", newProducts);
-                                }}
-                                className="h-4 w-4 rounded cursor-pointer"
-                              />
-                              <span className="text-xs font-bold capitalize">{badge.replace('_', ' ')}</span>
-                            </label>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
+                            <div className="space-y-3">
+                              <div className="space-y-2">
+                                <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
+                                  Availability
+                                </label>
+                                <select
+                                  value={p.availability_status || 'in_stock'}
+                                  onChange={(e) => {
+                                    const newProducts = [...formData.products];
+                                    newProducts[i].availability_status = e.target.value as any;
+                                    updateField("products", newProducts);
+                                  }}
+                                  className="h-10 w-full px-3 bg-background border rounded-lg text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
+                                >
+                                  <option value="in_stock">In Stock</option>
+                                  <option value="limited">Limited Stock</option>
+                                  <option value="out_of_stock">Out of Stock</option>
+                                </select>
+                              </div>
+                              <div className="flex items-center justify-between p-3 bg-muted/20 rounded-lg border border-muted/20">
+                                <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest cursor-pointer">
+                                  Featured
+                                </label>
+                                <input
+                                  type="checkbox"
+                                  checked={p.is_featured || false}
+                                  onChange={(e) => {
+                                    const newProducts = [...formData.products];
+                                    newProducts[i].is_featured = e.target.checked;
+                                    updateField("products", newProducts);
+                                  }}
+                                  className="h-4 w-4 rounded cursor-pointer"
+                                />
+                              </div>
+                              <div className="space-y-2">
+                                <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
+                                  Badges
+                                </label>
+                                <div className="grid grid-cols-2 gap-2">
+                                  {['new', 'popular', 'best_value', 'limited_offer'].map((badge) => (
+                                    <label key={badge} className="flex items-center gap-2 p-2 bg-muted/10 rounded-lg border border-muted/20 cursor-pointer hover:bg-muted/20 transition-colors">
+                                      <input
+                                        type="checkbox"
+                                        checked={(p.badges || []).includes(badge as any)}
+                                        onChange={(e) => {
+                                          const newProducts = [...formData.products];
+                                          if (!newProducts[i].badges) newProducts[i].badges = [];
+                                          if (e.target.checked) {
+                                            newProducts[i].badges.push(badge as any);
+                                          } else {
+                                            newProducts[i].badges = newProducts[i].badges.filter((b: string) => b !== badge);
+                                          }
+                                          updateField("products", newProducts);
+                                        }}
+                                        className="h-4 w-4 rounded cursor-pointer"
+                                      />
+                                      <span className="text-xs font-bold capitalize">{badge.replace('_', ' ')}</span>
+                                    </label>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
                   </div>
                 </Card>
               ))}

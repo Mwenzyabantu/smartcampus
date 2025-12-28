@@ -173,14 +173,23 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                       id="logo-upload"
                       className="hidden"
                       accept="image/*"
-                      onChange={(e) => {
+                      onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (file) {
-                          const reader = new FileReader();
-                          reader.onloadend = () => {
-                            updateField("logo", reader.result as string);
-                          };
-                          reader.readAsDataURL(file);
+                          const formDataUpload = new FormData();
+                          formDataUpload.append("file", file);
+                          try {
+                            const res = await fetch("/api/upload", {
+                              method: "POST",
+                              body: formDataUpload
+                            });
+                            if (res.ok) {
+                              const { url } = await res.json();
+                              updateField("logo", url);
+                            }
+                          } catch (err) {
+                            console.error("Upload error:", err);
+                          }
                         }
                       }}
                     />
@@ -195,34 +204,13 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                       <ImageIcon className="h-4 w-4" />
                       Upload Logo
                     </Button>
-                    {formData.logo && !formData.logo.startsWith("http") && (
+                    {formData.logo && (
                       <span className="text-xs font-medium text-green-600 bg-green-500/10 px-2 py-1 rounded-md">
-                        Image selected
+                        Logo uploaded
                       </span>
                     )}
                   </div>
 
-                  <div className="flex flex-col gap-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="w-full h-8 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
-                      onClick={() => setShowLogoUrl(!showLogoUrl)}
-                    >
-                      {showLogoUrl ? "Hide URL Option" : "or use URL"}
-                    </Button>
-
-                    {showLogoUrl && (
-                      <input
-                        className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all animate-in fade-in slide-in-from-top-2 duration-300"
-                        value={
-                          formData.logo.startsWith("http") ? formData.logo : ""
-                        }
-                        onChange={(e) => updateField("logo", e.target.value)}
-                        placeholder="https://example.com/logo.png"
-                      />
-                    )}
-                  </div>
                 </div>
               </div>
               <div className="space-y-2">
@@ -234,14 +222,23 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                       id="cover-upload"
                       className="hidden"
                       accept="image/*"
-                      onChange={(e) => {
+                      onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (file) {
-                          const reader = new FileReader();
-                          reader.onloadend = () => {
-                            updateField("coverImage", reader.result as string);
-                          };
-                          reader.readAsDataURL(file);
+                          const formDataUpload = new FormData();
+                          formDataUpload.append("file", file);
+                          try {
+                            const res = await fetch("/api/upload", {
+                              method: "POST",
+                              body: formDataUpload
+                            });
+                            if (res.ok) {
+                              const { url } = await res.json();
+                              updateField("coverImage", url);
+                            }
+                          } catch (err) {
+                            console.error("Upload error:", err);
+                          }
                         }
                       }}
                     />
@@ -256,39 +253,13 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                       <ImageIcon className="h-4 w-4" />
                       Upload Cover
                     </Button>
-                    {formData.coverImage &&
-                      !formData.coverImage.startsWith("http") && (
+                    {formData.coverImage && (
                         <span className="text-xs font-medium text-green-600 bg-green-500/10 px-2 py-1 rounded-md">
-                          Image selected
+                          Cover uploaded
                         </span>
                       )}
                   </div>
 
-                  <div className="flex flex-col gap-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="w-full h-8 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
-                      onClick={() => setShowCoverUrl(!showCoverUrl)}
-                    >
-                      {showCoverUrl ? "Hide URL Option" : "or use URL"}
-                    </Button>
-
-                    {showCoverUrl && (
-                      <input
-                        className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all animate-in fade-in slide-in-from-top-2 duration-300"
-                        value={
-                          formData.coverImage.startsWith("http")
-                            ? formData.coverImage
-                            : ""
-                        }
-                        onChange={(e) =>
-                          updateField("coverImage", e.target.value)
-                        }
-                        placeholder="https://example.com/cover.png"
-                      />
-                    )}
-                  </div>
                 </div>
               </div>
             </div>
@@ -583,38 +554,45 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                         Images
                       </label>
                       <input
-                        type="url"
-                        className="h-10 w-full bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                        placeholder="Image URL or paste base64"
-                        onPaste={(e) => {
-                          const pastedText = e.clipboardData.getData('text');
+                        type="file"
+                        multiple
+                        accept="image/*"
+                        className="hidden"
+                        id={`product-images-${i}`}
+                        onChange={async (e) => {
+                          const files = Array.from(e.target.files || []);
+                          if (files.length === 0) return;
+                          
                           const newProducts = [...formData.products];
-                          if (!newProducts[i].images) {
-                            newProducts[i].images = [];
-                          }
-                          if (pastedText && !newProducts[i].images.includes(pastedText)) {
-                            newProducts[i].images.push(pastedText);
-                          }
-                          updateField("products", newProducts);
-                          e.currentTarget.value = '';
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            const url = e.currentTarget.value.trim();
-                            if (url) {
-                              const newProducts = [...formData.products];
-                              if (!newProducts[i].images) {
-                                newProducts[i].images = [];
-                              }
-                              if (!newProducts[i].images.includes(url)) {
+                          if (!newProducts[i].images) newProducts[i].images = [];
+                          
+                          for (const file of files) {
+                            const formDataUpload = new FormData();
+                            formDataUpload.append("file", file);
+                            try {
+                              const res = await fetch("/api/upload", {
+                                method: "POST",
+                                body: formDataUpload
+                              });
+                              if (res.ok) {
+                                const { url } = await res.json();
                                 newProducts[i].images.push(url);
                               }
-                              updateField("products", newProducts);
-                              e.currentTarget.value = '';
+                            } catch (err) {
+                              console.error("Upload error:", err);
                             }
                           }
+                          updateField("products", newProducts);
                         }}
                       />
+                      <Button
+                        variant="outline"
+                        className="w-full border-dashed"
+                        onClick={() => document.getElementById(`product-images-${i}`)?.click()}
+                      >
+                        <ImageIcon className="h-4 w-4 mr-2" />
+                        Upload Product Images
+                      </Button>
                       {p.images && p.images.length > 0 && (
                         <div className="space-y-2">
                           <p className="text-[10px] font-bold text-muted-foreground/60">

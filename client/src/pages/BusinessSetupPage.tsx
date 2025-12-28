@@ -216,6 +216,113 @@ function ProductImageSlideshow({ images, name }: { images: string[]; name: strin
   );
 }
 
+const COUNTRIES = [
+  { name: "Zambia", code: "+260", flag: "🇿🇲" },
+  { name: "South Africa", code: "+27", flag: "🇿🇦" },
+  { name: "Nigeria", code: "+234", flag: "🇳🇬" },
+  { name: "Kenya", code: "+254", flag: "🇰🇪" },
+  { name: "Zimbabwe", code: "+263", flag: "🇿🇼" },
+  { name: "Tanzania", code: "+255", flag: "🇹🇿" },
+  { name: "Malawi", code: "+265", flag: "🇲🇼" },
+  { name: "Botswana", code: "+267", flag: "🇧🇼" },
+  { name: "Namibia", code: "+264", flag: "🇳🇦" },
+  { name: "Angola", code: "+244", flag: "🇦🇴" },
+  { name: "DR Congo", code: "+243", flag: "🇨🇩" },
+  { name: "Uganda", code: "+256", flag: "🇺🇬" },
+  { name: "Rwanda", code: "+250", flag: "🇷🇼" },
+  { name: "Ghana", code: "+233", flag: "🇬🇭" },
+  { name: "United States", code: "+1", flag: "🇺🇸" },
+  { name: "United Kingdom", code: "+44", flag: "🇬🇧" },
+  { name: "India", code: "+91", flag: "🇮🇳" },
+  { name: "China", code: "+86", flag: "🇨🇳" },
+].sort((a, b) => a.name === "Zambia" ? -1 : b.name === "Zambia" ? 1 : a.name.localeCompare(b.name));
+
+function CountryCodeSelector({ 
+  value, 
+  onSelect,
+  currentNumber,
+  onNumberChange
+}: { 
+  value: string; 
+  onSelect: (code: string) => void;
+  currentNumber: string;
+  onNumberChange: (num: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  
+  const selectedCountry = COUNTRIES.find(c => c.code === value) || COUNTRIES[0];
+  
+  const filteredCountries = COUNTRIES.filter(c => 
+    c.name.toLowerCase().includes(search.toLowerCase()) || 
+    c.code.includes(search)
+  );
+
+  return (
+    <div className="relative">
+      <Button
+        variant="outline"
+        className="h-12 w-16 p-0 bg-muted rounded-lg flex items-center justify-center shrink-0 border-none hover:bg-muted/80 transition-all"
+        onClick={() => setOpen(!open)}
+      >
+        <span className="text-xl">{selectedCountry.flag}</span>
+      </Button>
+
+      {open && (
+        <>
+          <div 
+            className="fixed inset-0 z-[60]" 
+            onClick={() => setOpen(false)}
+          />
+          <div className="absolute top-14 left-0 w-64 bg-background border rounded-xl shadow-2xl z-[70] animate-in fade-in slide-in-from-top-2 duration-200">
+            <div className="p-2 border-b">
+              <input
+                autoFocus
+                className="w-full h-9 bg-muted/50 border rounded-lg px-3 text-xs outline-none focus:ring-1 focus:ring-primary/20"
+                placeholder="Search country..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <div className="max-h-60 overflow-y-auto p-1">
+              {filteredCountries.map((c) => (
+                <button
+                  key={c.name}
+                  className="w-full flex items-center gap-3 px-3 py-2 hover:bg-muted rounded-lg transition-colors text-left"
+                  onClick={() => {
+                    const oldCode = value;
+                    const newCode = c.code;
+                    onSelect(newCode);
+                    // Update the number if it started with the old code
+                    if (currentNumber.startsWith(oldCode)) {
+                      onNumberChange(newCode + currentNumber.slice(oldCode.length));
+                    } else if (!currentNumber.startsWith('+')) {
+                      onNumberChange(newCode + currentNumber);
+                    }
+                    setOpen(false);
+                    setSearch("");
+                  }}
+                >
+                  <span className="text-lg">{c.flag}</span>
+                  <div className="flex flex-col">
+                    <span className="text-[11px] font-bold">{c.name}</span>
+                    <span className="text-[10px] text-muted-foreground">{c.code}</span>
+                  </div>
+                </button>
+              ))}
+              {filteredCountries.length === 0 && (
+                <div className="p-4 text-center text-[10px] text-muted-foreground">
+                  No countries found
+                </div>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 function ProductCardImageMiniSlideshow({ images, name, price }: { images: string[]; name: string; price: string }) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -282,7 +389,9 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
     hours: "",
     isOpen: true,
     whatsapp: "+260",
+    whatsappCode: "+260",
     phone: "+260",
+    phoneCode: "+260",
     location: "",
     locationName: "",
     latitude: "",
@@ -1223,9 +1332,12 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
               <div className="space-y-2">
                 <label className="text-sm font-semibold">WhatsApp Number</label>
                 <div className="flex gap-2">
-                  <div className="h-12 w-12 bg-muted rounded-lg flex items-center justify-center shrink-0">
-                    <span className="text-lg">🇿🇲</span>
-                  </div>
+                  <CountryCodeSelector 
+                    value={formData.whatsappCode}
+                    onSelect={(code) => updateField("whatsappCode", code)}
+                    currentNumber={formData.whatsapp}
+                    onNumberChange={(num) => updateField("whatsapp", num)}
+                  />
                   <input
                     className="h-12 flex-1 bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all font-medium"
                     value={formData.whatsapp}
@@ -1237,9 +1349,12 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
               <div className="space-y-2">
                 <label className="text-sm font-semibold">Phone Number</label>
                 <div className="flex gap-2">
-                  <div className="h-12 w-12 bg-muted rounded-lg flex items-center justify-center shrink-0">
-                    <span className="text-lg">🇿🇲</span>
-                  </div>
+                  <CountryCodeSelector 
+                    value={formData.phoneCode}
+                    onSelect={(code) => updateField("phoneCode", code)}
+                    currentNumber={formData.phone}
+                    onNumberChange={(num) => updateField("phone", num)}
+                  />
                   <input
                     className="h-12 flex-1 bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all font-medium"
                     value={formData.phone}

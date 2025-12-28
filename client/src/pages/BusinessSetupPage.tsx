@@ -24,7 +24,7 @@ import {
   Maximize2,
   X,
 } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
@@ -240,6 +240,26 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
     Sat: { isOpen: false, start: "08:00", end: "17:00" },
     Sun: { isOpen: false, start: "08:00", end: "17:00" },
   });
+
+  const isCurrentlyOpen = useMemo(() => {
+    if (!formData.isOpen) return false;
+    
+    const now = new Date();
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const currentDay = days[now.getDay()];
+    const config = hoursConfig[currentDay];
+    
+    if (!config?.isOpen) return false;
+    
+    const currentTime = now.getHours() * 60 + now.getMinutes();
+    const [startH, startM] = config.start.split(':').map(Number);
+    const [endH, endM] = config.end.split(':').map(Number);
+    
+    const startTime = startH * 60 + startM;
+    const endTime = endH * 60 + endM;
+    
+    return currentTime >= startTime && currentTime <= endTime;
+  }, [formData.isOpen, hoursConfig]);
   const [formData, setFormData] = useState({
     name: "",
     logo: "",
@@ -1562,12 +1582,12 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                               <Badge
                                 variant="secondary"
                                 className={`border-none text-[9px] h-5 px-2 font-bold uppercase tracking-wider ${
-                                  formData.isOpen 
+                                  isCurrentlyOpen 
                                     ? "bg-green-500/10 text-green-600" 
                                     : "bg-red-400/15 text-red-600"
                                 }`}
                               >
-                                {formData.isOpen ? "Open" : "Closed"}
+                                {isCurrentlyOpen ? "Open" : "Closed"}
                               </Badge>
                             </div>
                           </div>

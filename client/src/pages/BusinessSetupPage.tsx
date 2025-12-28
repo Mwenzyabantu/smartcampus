@@ -662,8 +662,10 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                   <div 
                     className="p-4 flex items-center justify-between cursor-pointer hover:bg-muted/30 transition-colors rounded-t-xl"
                     onClick={() => {
-                      const newProducts = [...formData.products];
-                      newProducts[i] = { ...p, isCollapsed: !p.isCollapsed };
+                      const newProducts = formData.products.map((item, idx) => ({
+                        ...item,
+                        isCollapsed: idx === i ? !item.isCollapsed : true
+                      }));
                       updateField("products", newProducts);
                     }}
                   >
@@ -1121,8 +1123,11 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                     is_featured: false,
                     availability_status: "in_stock" as const,
                     badges: [] as any[],
+                    isCollapsed: false, // New product expanded
                   };
-                  updateField("products", [...formData.products, newProduct]);
+                  // Collapse all others
+                  const updatedProducts = formData.products.map(p => ({ ...p, isCollapsed: true }));
+                  updateField("products", [...updatedProducts, newProduct]);
                 }}
               >
                 <Plus className="h-4 w-4 mr-2" />

@@ -1,147 +1,129 @@
-import { Button } from "@/components/ui/button";
-import {
-  ArrowLeft,
-  Store,
+import { useState, useRef, useEffect } from "react";
+import { useLocation } from "wouter";
+import { 
+  ArrowLeft, 
+  Store, 
+  MapPin, 
+  Plus, 
   Image as ImageIcon,
   Layout,
-  ArrowRight,
   Clock,
-  Plus,
-  MapPin,
-  Moon,
-  Bell,
-  Settings,
-  User,
-  LogOut,
-  ChevronDown,
-  ChevronUp,
+  Briefcase,
+  Smartphone,
+  CheckCircle2,
   Trash2,
+  AlertCircle
 } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle,
+  DialogDescription,
+  DialogFooter
+} from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { useLocation } from "wouter";
+import CampusMap from "@/components/CampusMap";
+import MapControls from "@/components/MapControls";
+import BusinessCard from "@/components/BusinessCard";
+import EventCard from "@/components/EventCard";
+import RoomCard from "@/components/RoomCard";
 
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { CampusMap, type CampusMapHandle } from "@/components/CampusMap";
-import { MapControls } from "@/components/MapControls";
+interface Product {
+  id: string;
+  name: string;
+  type: "product" | "service";
+  pricing_mode: "fixed" | "starting" | "variable";
+  price: string;
+  description: string;
+  category: string;
+  images: string[];
+  is_featured: boolean;
+  availability_status: "in_stock" | "limited" | "out_of_stock";
+  badges: ("new" | "popular" | "best_value" | "limited_offer")[];
+}
 
-export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () => void; onViewMap?: () => void }) {
-  const { toast } = useToast();
-  const [, setLocation] = useLocation();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const mapRef = useRef<CampusMapHandle>(null);
+interface BusinessFormData {
+  name: string;
+  description: string;
+  logo: string;
+  coverImage: string;
+  category: string;
+  whatsapp: string;
+  phone: string;
+  location: string;
+  latitude: string;
+  longitude: string;
+  openingHours: string;
+  products: Product[];
+}
+
+export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
   const [step, setStep] = useState(1);
-  const [mapCenter, setMapCenter] = useState<[number, number]>([-12.8227, 28.2325]);
-  const [showLogoUrl, setShowLogoUrl] = useState(false);
-  const [showCoverUrl, setShowCoverUrl] = useState(false);
-  const [showHours, setShowHours] = useState(false);
-  const [showConfirmLocation, setShowConfirmLocation] = useState(false);
-  const [tempCoords, setTempCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const mapRef = useRef<any>(null);
   const [previewCardType, setPreviewCardType] = useState<'business' | string>('business');
-  const [hoursConfig, setHoursConfig] = useState<
-    Record<string, { isOpen: boolean; start: string; end: string }>
-  >({
-    Mon: { isOpen: true, start: "08:00", end: "17:00" },
-    Tue: { isOpen: true, start: "08:00", end: "17:00" },
-    Wed: { isOpen: true, start: "08:00", end: "17:00" },
-    Thu: { isOpen: true, start: "08:00", end: "17:00" },
-    Fri: { isOpen: true, start: "08:00", end: "17:00" },
-    Sat: { isOpen: false, start: "08:00", end: "17:00" },
-    Sun: { isOpen: false, start: "08:00", end: "17:00" },
-  });
-  const [formData, setFormData] = useState({
+  
+  const [formData, setFormData] = useState<BusinessFormData>({
     name: "",
+    description: "",
     logo: "",
     coverImage: "",
-    description: "",
-    extendedDescription: "",
-    hours: "",
-    isOpen: true,
+    category: "General",
     whatsapp: "",
     phone: "",
     location: "",
-    locationName: "",
     latitude: "",
     longitude: "",
-    products: [] as any[],
+    openingHours: "",
+    products: []
   });
 
-  // Load form data from localStorage on mount
-  useEffect(() => {
-    const savedFormData = localStorage.getItem('businessSetupFormData');
-    const savedHoursConfig = localStorage.getItem('businessSetupHoursConfig');
-    
-    if (savedFormData) {
-      try {
-        setFormData(JSON.parse(savedFormData));
-      } catch (e) {
-        console.log('Could not parse saved form data');
-      }
-    }
-    
-    if (savedHoursConfig) {
-      try {
-        setHoursConfig(JSON.parse(savedHoursConfig));
-      } catch (e) {
-        console.log('Could not parse saved hours config');
-      }
-    }
-  }, []);
+  const [showConfirmLocation, setShowConfirmLocation] = useState(false);
+  const [tempCoords, setTempCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const mapCenter: [number, number] = [-12.82, 28.23];
 
-  // Save form data to localStorage whenever it changes
-  useEffect(() => {
-    localStorage.setItem('businessSetupFormData', JSON.stringify(formData));
-  }, [formData]);
-
-  // Save hours config to localStorage whenever it changes
-  useEffect(() => {
-    localStorage.setItem('businessSetupHoursConfig', JSON.stringify(hoursConfig));
-  }, [hoursConfig]);
-
-  const updateField = (field: string, value: any) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+  const updateField = (field: keyof BusinessFormData, value: any) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  // Get user's current location to center map if available
-  useEffect(() => {
-    if (step === 5 && navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setMapCenter([position.coords.latitude, position.coords.longitude]);
-        },
-        (error) => {
-          console.log("Using default/last location due to geolocation error:", error.message);
-          // If user has already picked a location, use that as center
-          if (formData.latitude && formData.longitude) {
-            setMapCenter([parseFloat(formData.latitude), parseFloat(formData.longitude)]);
-          }
-        },
-        { enableHighAccuracy: true, timeout: 5000 }
-      );
-    }
-  }, [step, formData.latitude, formData.longitude]);
-
-  useEffect(() => {
-    const activeDays = Object.entries(hoursConfig)
-      .filter(([_, config]) => config.isOpen)
-      .map(([day, config]) => `${day}: ${config.start}-${config.end}`);
-
-    updateField(
-      "hours",
-      activeDays.length > 0 ? activeDays.join(" | ") : "Closed",
-    );
-  }, [hoursConfig]);
+  const NavigationButtons = ({ 
+    step, 
+    setStep, 
+    isSubmitting, 
+    handleSubmit 
+  }: { 
+    step: number, 
+    setStep: (s: number) => void, 
+    isSubmitting: boolean, 
+    handleSubmit: () => void 
+  }) => (
+    <div className="flex gap-3">
+      {step > 1 && (
+        <Button
+          variant="outline"
+          onClick={() => setStep(step - 1)}
+          className="flex-1 h-12 rounded-xl font-bold"
+        >
+          Back
+        </Button>
+      )}
+      <Button
+        onClick={() => step < 4 ? setStep(step + 1) : handleSubmit()}
+        disabled={isSubmitting}
+        className="flex-[2] h-12 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold shadow-lg shadow-green-600/20"
+      >
+        {isSubmitting ? "Publishing..." : step === 4 ? "Publish Business" : "Continue"}
+      </Button>
+    </div>
+  );
 
   const renderStep = () => {
     switch (step) {
@@ -150,9 +132,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
           <div className="space-y-6">
             <div className="space-y-2">
               <h2 className="text-2xl font-bold">Identity & Branding</h2>
-              <p className="text-muted-foreground">
-                Set up how your business looks on campus.
-              </p>
+              <p className="text-muted-foreground">Give your business a name and a visual identity.</p>
             </div>
             <div className="space-y-4">
               <div className="space-y-2">
@@ -161,13 +141,20 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                   className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                   value={formData.name}
                   onChange={(e) => updateField("name", e.target.value)}
-                  placeholder="e.g. Copperbelt Cakes"
+                  placeholder="e.g. Riverside Cafe"
                 />
               </div>
-              <div className="space-y-2">
-                <label className="text-sm font-semibold">Business Logo</label>
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center gap-3 p-3 border rounded-xl bg-muted/20">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold">Logo</label>
+                  <div className="flex items-center gap-4">
+                    <div className="h-16 w-16 rounded-xl bg-muted flex items-center justify-center overflow-hidden border">
+                      {formData.logo ? (
+                        <img src={formData.logo} className="w-full h-full object-cover" alt="Logo" />
+                      ) : (
+                        <ImageIcon className="h-6 w-6 text-muted-foreground/40" />
+                      )}
+                    </div>
                     <input
                       type="file"
                       id="logo-upload"
@@ -205,26 +192,22 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                       variant="outline"
                       size="sm"
                       className="rounded-lg h-9 px-4 gap-2"
-                      onClick={() =>
-                        document.getElementById("logo-upload")?.click()
-                      }
+                      onClick={() => document.getElementById('logo-upload')?.click()}
                     >
-                      <ImageIcon className="h-4 w-4" />
-                      Upload Logo
+                      Upload File
                     </Button>
-                    {formData.logo && (
-                      <span className="text-xs font-medium text-green-600 bg-green-500/10 px-2 py-1 rounded-md">
-                        Logo uploaded
-                      </span>
-                    )}
                   </div>
-
                 </div>
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-semibold">Cover Image</label>
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center gap-3 p-3 border rounded-xl bg-muted/20">
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold">Cover Image</label>
+                  <div className="flex items-center gap-4">
+                    <div className="h-16 flex-1 rounded-xl bg-muted flex items-center justify-center overflow-hidden border">
+                      {formData.coverImage ? (
+                        <img src={formData.coverImage} className="w-full h-full object-cover" alt="Cover" />
+                      ) : (
+                        <ImageIcon className="h-6 w-6 text-muted-foreground/40" />
+                      )}
+                    </div>
                     <input
                       type="file"
                       id="cover-upload"
@@ -262,20 +245,11 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                       variant="outline"
                       size="sm"
                       className="rounded-lg h-9 px-4 gap-2"
-                      onClick={() =>
-                        document.getElementById("cover-upload")?.click()
-                      }
+                      onClick={() => document.getElementById('cover-upload')?.click()}
                     >
-                      <ImageIcon className="h-4 w-4" />
-                      Upload Cover
+                      Upload File
                     </Button>
-                    {formData.coverImage && (
-                        <span className="text-xs font-medium text-green-600 bg-green-500/10 px-2 py-1 rounded-md">
-                          Cover uploaded
-                        </span>
-                      )}
                   </div>
-
                 </div>
               </div>
             </div>
@@ -285,156 +259,27 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
         return (
           <div className="space-y-6">
             <div className="space-y-2">
-              <h2 className="text-2xl font-bold">Business Information</h2>
-              <p className="text-muted-foreground">
-                Tell customers what your business is about.
-              </p>
+              <h2 className="text-2xl font-bold">Business Info</h2>
+              <p className="text-muted-foreground">Describe what you offer and your working hours.</p>
             </div>
             <div className="space-y-4">
               <div className="space-y-2">
-                <label className="text-sm font-semibold">Short Tagline</label>
-                <input
-                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                <label className="text-sm font-semibold">Description</label>
+                <textarea
+                  className="w-full bg-background border rounded-lg p-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all min-h-[120px]"
                   value={formData.description}
                   onChange={(e) => updateField("description", e.target.value)}
-                  placeholder="One sentence about your business"
+                  placeholder="Tell campus about your business..."
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-semibold">
-                  Extended Description
-                </label>
-                <textarea
-                  className="min-h-[120px] w-full bg-background border rounded-lg p-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none"
-                  value={formData.extendedDescription}
-                  onChange={(e) =>
-                    updateField("extendedDescription", e.target.value)
-                  }
-                  placeholder="Detailed information about your services, history, etc."
+                <label className="text-sm font-semibold">Opening Hours</label>
+                <input
+                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                  value={formData.openingHours}
+                  onChange={(e) => updateField("openingHours", e.target.value)}
+                  placeholder="e.g. Mon-Fri: 08:00 - 18:00"
                 />
-              </div>
-              <div className="space-y-4">
-                <div
-                  className="flex items-center justify-between cursor-pointer group/hours hover:bg-muted/30 p-2 -m-2 rounded-xl transition-colors"
-                  onClick={() => setShowHours(!showHours)}
-                >
-                  <label className="text-sm font-semibold cursor-pointer">
-                    Business Hours
-                  </label>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-hover/hours:text-foreground pointer-events-none"
-                  >
-                    {showHours ? (
-                      <>
-                        <ChevronUp className="h-3 w-3 mr-1" /> Hide
-                      </>
-                    ) : (
-                      <>
-                        <ChevronDown className="h-3 w-3 mr-1" /> Show Setup
-                      </>
-                    )}
-                  </Button>
-                </div>
-
-                {showHours && (
-                  <div className="space-y-3 p-4 border rounded-2xl bg-muted/20 animate-in fade-in slide-in-from-top-2 duration-300">
-                    {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
-                      (day) => (
-                        <div
-                          key={day}
-                          className="flex items-center gap-4 p-2 rounded-xl bg-background/50 border border-muted/20"
-                        >
-                          <Button
-                            variant={
-                              hoursConfig[day].isOpen ? "default" : "outline"
-                            }
-                            size="sm"
-                            className={`h-8 w-14 p-0 rounded-lg text-[10px] font-bold uppercase transition-all ${
-                              hoursConfig[day].isOpen
-                                ? "bg-green-600 hover:bg-green-700 border-none shadow-sm shadow-green-600/10"
-                                : "text-muted-foreground border-muted/30"
-                            }`}
-                            onClick={() =>
-                              setHoursConfig((prev) => ({
-                                ...prev,
-                                [day]: {
-                                  ...prev[day],
-                                  isOpen: !prev[day].isOpen,
-                                },
-                              }))
-                            }
-                          >
-                            {day}
-                          </Button>
-
-                          <div
-                            className={`flex-1 flex items-center gap-3 transition-opacity duration-300 ${hoursConfig[day].isOpen ? "opacity-100" : "opacity-30 pointer-events-none"}`}
-                          >
-                            <div className="flex-1 flex items-center gap-2">
-                              <input
-                                type="time"
-                                className="h-8 w-full bg-background border border-muted/50 rounded px-2 text-[10px] font-medium focus:ring-1 focus:ring-primary/20 outline-none"
-                                value={hoursConfig[day].start}
-                                onChange={(e) =>
-                                  setHoursConfig((prev) => ({
-                                    ...prev,
-                                    [day]: {
-                                      ...prev[day],
-                                      start: e.target.value,
-                                    },
-                                  }))
-                                }
-                              />
-                            </div>
-                            <span className="text-muted-foreground/30 text-[10px] shrink-0">
-                              to
-                            </span>
-                            <div className="flex-1 flex items-center gap-2">
-                              <input
-                                type="time"
-                                className="h-8 w-full bg-background border border-muted/50 rounded px-2 text-[10px] font-medium focus:ring-1 focus:ring-primary/20 outline-none"
-                                value={hoursConfig[day].end}
-                                onChange={(e) =>
-                                  setHoursConfig((prev) => ({
-                                    ...prev,
-                                    [day]: {
-                                      ...prev[day],
-                                      end: e.target.value,
-                                    },
-                                  }))
-                                }
-                              />
-                            </div>
-                          </div>
-
-                          {!hoursConfig[day].isOpen && (
-                            <span className="text-[10px] font-bold uppercase text-muted-foreground/40 pr-2 italic">
-                              Closed
-                            </span>
-                          )}
-                        </div>
-                      ),
-                    )}
-                  </div>
-                )}
-              </div>
-              <div className="flex items-center justify-between p-3 px-4 bg-muted/30 rounded-lg border border-muted/20">
-                <div className="space-y-0.5">
-                  <p className="text-xs font-bold">Currently Open</p>
-                  <p className="text-[10px] text-muted-foreground">
-                    Toggle status
-                  </p>
-                </div>
-                <Button
-                  variant={formData.isOpen ? "default" : "outline"}
-                  size="sm"
-                  className="h-7 px-3 text-[10px] font-bold uppercase tracking-wider"
-                  onClick={() => updateField("isOpen", !formData.isOpen)}
-                >
-                  {formData.isOpen ? "Close Shop" : "Open Shop"}
-                </Button>
               </div>
             </div>
           </div>
@@ -444,243 +289,122 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
           <div className="space-y-6">
             <div className="space-y-2">
               <h2 className="text-2xl font-bold">Products & Services</h2>
-              <p className="text-muted-foreground">
-                Add multiple products or services you offer.
-              </p>
+              <p className="text-muted-foreground">Add the items you want to showcase.</p>
             </div>
-
             <div className="space-y-4">
               {formData.products.map((p, i) => (
-                <Card key={p.id} className="p-4 space-y-4 relative group">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="absolute top-2 right-2 text-destructive h-7 px-2"
+                <Card key={p.id} className="p-4 border-2 border-muted/20 relative group overflow-visible">
+                  <button
                     onClick={() => {
-                      const newProducts = formData.products.filter(
-                        (_, idx) => idx !== i,
-                      );
+                      const newProducts = formData.products.filter((_, idx) => idx !== i);
                       updateField("products", newProducts);
                     }}
+                    className="absolute -top-3 -right-3 h-8 w-8 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10"
                   >
-                    <Trash2 className="h-4 w-4 mr-1" />
-                    Delete
-                  </Button>
-
-                  <div className="grid gap-3">
-                    <div className="flex gap-2">
-                      <input
-                        className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
-                        placeholder="Product/Service Name"
-                        value={p.name}
-                        onChange={(e) => {
-                          const newProducts = [...formData.products];
-                          newProducts[i].name = e.target.value;
-                          updateField("products", newProducts);
-                        }}
-                      />
-                      <select
-                        value={p.type || 'product'}
-                        onChange={(e) => {
-                          const newProducts = [...formData.products];
-                          newProducts[i].type = e.target.value as 'product' | 'service';
-                          updateField("products", newProducts);
-                        }}
-                        className="h-10 px-3 bg-background border rounded-lg text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
-                      >
-                        <option value="product">Product</option>
-                        <option value="service">Service</option>
-                      </select>
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
-                        Pricing
-                      </label>
-                      <select
-                        value={p.pricing_mode || 'fixed'}
-                        onChange={(e) => {
-                          const newProducts = [...formData.products];
-                          newProducts[i].pricing_mode = e.target.value as any;
-                          if (e.target.value === 'free' || e.target.value === 'negotiable') {
-                            newProducts[i].price = '';
-                          }
-                          updateField("products", newProducts);
-                        }}
-                        className="h-10 w-full px-3 bg-background border rounded-lg text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
-                      >
-                        <option value="fixed">Fixed Price</option>
-                        <option value="starting_from">Starting From</option>
-                        <option value="free">Free</option>
-                        <option value="negotiable">Negotiable</option>
-                      </select>
-                    </div>
-                    {(p.pricing_mode === 'fixed' || p.pricing_mode === 'starting_from') && (
-                      <div className="flex gap-2">
-                        <div className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none flex items-center relative">
-                          {p.pricing_mode === 'starting_from' && <span className="text-muted-foreground text-sm mr-1">From</span>}
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-3">
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">Name</label>
+                        <input
+                          className="h-10 w-full bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
+                          value={p.name}
+                          onChange={(e) => {
+                            const newProducts = [...formData.products];
+                            newProducts[i].name = e.target.value;
+                            updateField("products", newProducts);
+                          }}
+                          placeholder="Product name"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="space-y-2">
+                          <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">Type</label>
+                          <select
+                            value={p.type}
+                            onChange={(e) => {
+                              const newProducts = [...formData.products];
+                              newProducts[i].type = e.target.value as any;
+                              updateField("products", newProducts);
+                            }}
+                            className="h-10 w-full px-3 bg-background border rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"
+                          >
+                            <option value="product">Product</option>
+                            <option value="service">Service</option>
+                          </select>
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">Price (K)</label>
                           <input
-                            type="number"
-                            className="h-10 flex-1 bg-background px-0 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                            placeholder="Enter amount"
+                            className="h-10 w-full bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
                             value={p.price}
                             onChange={(e) => {
                               const newProducts = [...formData.products];
                               newProducts[i].price = e.target.value;
                               updateField("products", newProducts);
                             }}
+                            placeholder="0.00"
                           />
-                          <span className="text-muted-foreground text-sm ml-1">K</span>
                         </div>
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">Images</label>
                         <input
-                          className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                          placeholder="Category"
-                          value={p.category}
-                          onChange={(e) => {
+                          type="file"
+                          multiple
+                          accept="image/*"
+                          className="hidden"
+                          id={`product-images-${i}`}
+                          onChange={async (e) => {
+                            const files = Array.from(e.target.files || []);
+                            if (files.length === 0) return;
                             const newProducts = [...formData.products];
-                            newProducts[i].category = e.target.value;
+                            if (!newProducts[i].images) newProducts[i].images = [];
+                            for (const file of files) {
+                              const formDataUpload = new FormData();
+                              formDataUpload.append("file", file);
+                              try {
+                                const res = await fetch("/api/upload", { method: "POST", body: formDataUpload });
+                                if (res.ok) {
+                                  const { url } = await res.json();
+                                  if (!newProducts[i].images.includes(url)) newProducts[i].images.push(url);
+                                }
+                              } catch (err) { console.error(err); }
+                            }
                             updateField("products", newProducts);
+                            e.target.value = '';
                           }}
                         />
+                        <Button
+                          variant="outline"
+                          className="w-full border-dashed"
+                          onClick={() => document.getElementById(`product-images-${i}`)?.click()}
+                        >
+                          <ImageIcon className="h-4 w-4 mr-2" />
+                          Upload Images
+                        </Button>
                       </div>
-                    )}
-                    {(p.pricing_mode === 'free' || p.pricing_mode === 'negotiable') && (
-                      <input
-                        className="h-10 w-full bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                        placeholder="Category"
-                        value={p.category}
-                        onChange={(e) => {
-                          const newProducts = [...formData.products];
-                          newProducts[i].category = e.target.value;
-                          updateField("products", newProducts);
-                        }}
-                      />
-                    )}
-                    <textarea
-                      className="min-h-[80px] w-full bg-background border rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none resize-none"
-                      placeholder="Brief description"
-                      value={p.description}
-                      onChange={(e) => {
-                        const newProducts = [...formData.products];
-                        newProducts[i].description = e.target.value;
-                        updateField("products", newProducts);
-                      }}
-                    />
-                    <div className="space-y-2">
-                      <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
-                        Images
-                      </label>
-                      <input
-                        type="file"
-                        multiple
-                        accept="image/*"
-                        className="hidden"
-                        id={`product-images-${i}`}
-                        onChange={async (e) => {
-                          const files = Array.from(e.target.files || []);
-                          if (files.length === 0) return;
-                          
-                          const newProducts = [...formData.products];
-                          if (!newProducts[i].images) newProducts[i].images = [];
-                          
-                          for (const file of files) {
-                            const formDataUpload = new FormData();
-                            formDataUpload.append("file", file);
-                            try {
-                              const res = await fetch("/api/upload", {
-                                method: "POST",
-                                body: formDataUpload
-                              });
-                              if (res.ok) {
-                                const { url } = await res.json();
-                                if (!newProducts[i].images.includes(url)) {
-                                  newProducts[i].images.push(url);
-                                }
-                              } else {
-                                const errorData = await res.json();
-                                toast({
-                                  title: "Upload failed",
-                                  description: errorData.message || "Could not upload image",
-                                  variant: "destructive",
-                                });
-                              }
-                            } catch (err) {
-                              console.error("Upload error:", err);
-                              toast({
-                                title: "Upload error",
-                                description: "A network error occurred during upload",
-                                variant: "destructive",
-                              });
-                            }
-                          }
-                          updateField("products", newProducts);
-                          // Reset input so the same file can be selected again if deleted
-                          e.target.value = '';
-                        }}
-                      />
-                      <Button
-                        variant="outline"
-                        className="w-full border-dashed"
-                        onClick={() => document.getElementById(`product-images-${i}`)?.click()}
-                      >
-                        <ImageIcon className="h-4 w-4 mr-2" />
-                        Upload Product Images
-                      </Button>
-                      {p.images && p.images.length > 0 && (
-                        <div className="space-y-2">
-                          <p className="text-[10px] font-bold text-muted-foreground/60">
-                            {p.images.length} image{p.images.length !== 1 ? 's' : ''} added
-                          </p>
-                          <div className="flex flex-wrap gap-2">
-                            {p.images.map((img: string, imgIdx: number) => (
-                              <div key={imgIdx} className="relative h-16 w-16 rounded-lg overflow-hidden border border-muted/30 bg-muted/10">
-                                <img
-                                  src={img}
-                                  className="w-full h-full object-cover"
-                                  alt={`Image ${imgIdx + 1}`}
-                                  onError={(e) => {
-                                    e.currentTarget.src = '';
-                                    e.currentTarget.classList.add('hidden');
-                                  }}
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const newProducts = [...formData.products];
-                                    newProducts[i].images.splice(imgIdx, 1);
-                                    updateField("products", newProducts);
-                                  }}
-                                  className="absolute inset-0 bg-destructive/0 hover:bg-destructive/80 opacity-0 hover:opacity-100 flex items-center justify-center transition-all text-white text-xs font-bold"
-                                >
-                                  ✕
-                                </button>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
                     </div>
-                    <div className="space-y-2">
-                      <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
-                        Availability
-                      </label>
-                      <select
-                        value={p.availability_status || 'in_stock'}
-                        onChange={(e) => {
-                          const newProducts = [...formData.products];
-                          newProducts[i].availability_status = e.target.value as any;
-                          updateField("products", newProducts);
-                        }}
-                        className="h-10 w-full px-3 bg-background border rounded-lg text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
-                      >
-                        <option value="in_stock">In Stock</option>
-                        <option value="limited">Limited Stock</option>
-                        <option value="out_of_stock">Out of Stock</option>
-                      </select>
-                    </div>
+                    <div className="space-y-3">
                       <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
-                          Badges
-                        </label>
+                        <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">Availability</label>
+                        <select
+                          value={p.availability_status}
+                          onChange={(e) => {
+                            const newProducts = [...formData.products];
+                            newProducts[i].availability_status = e.target.value as any;
+                            updateField("products", newProducts);
+                          }}
+                          className="h-10 w-full px-3 bg-background border rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"
+                        >
+                          <option value="in_stock">In Stock</option>
+                          <option value="limited">Limited</option>
+                          <option value="out_of_stock">Out of Stock</option>
+                        </select>
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">Badges</label>
                         <div className="grid grid-cols-2 gap-2">
                           {['new', 'popular', 'best_value', 'limited_offer'].map((badge) => (
                             <label key={badge} className="flex items-center gap-2 p-2 bg-muted/10 rounded-lg border border-muted/20 cursor-pointer hover:bg-muted/20 transition-colors">
@@ -697,9 +421,9 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                                   }
                                   updateField("products", newProducts);
                                 }}
-                                className="h-4 w-4 rounded cursor-pointer"
+                                className="h-4 w-4 rounded"
                               />
-                              <span className="text-xs font-bold capitalize">{badge.replace('_', ' ')}</span>
+                              <span className="text-[10px] font-bold capitalize">{badge.replace('_', ' ')}</span>
                             </label>
                           ))}
                         </div>
@@ -708,23 +432,22 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                   </div>
                 </Card>
               ))}
-
               <Button
                 variant="outline"
                 className="w-full border-dashed h-12"
                 onClick={() => {
-                  const newProduct = {
+                  const newProduct: Product = {
                     id: Math.random().toString(),
                     name: "",
-                    type: "product" as const,
-                    pricing_mode: "fixed" as const,
+                    type: "product",
+                    pricing_mode: "fixed",
                     price: "",
                     description: "",
                     category: "",
-                    images: [] as string[],
+                    images: [],
                     is_featured: true,
-                    availability_status: "in_stock" as const,
-                    badges: [] as any[],
+                    availability_status: "in_stock",
+                    badges: [],
                   };
                   updateField("products", [...formData.products, newProduct]);
                 }}
@@ -740,251 +463,120 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
           <div className="space-y-6">
             <div className="space-y-2">
               <h2 className="text-2xl font-bold">Contact & Location</h2>
-              <p className="text-muted-foreground">
-                Help customers reach you and find your spot.
-              </p>
+              <p className="text-muted-foreground">How can customers find and reach you?</p>
             </div>
             <div className="space-y-4">
-              <div className="space-y-2">
-                <label className="text-sm font-semibold">WhatsApp Number</label>
-                <div className="flex gap-2">
-                  <div className="h-12 w-12 bg-muted rounded-lg flex items-center justify-center">
-                    <span className="text-xs font-bold">+260</span>
-                  </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold">WhatsApp</label>
                   <input
-                    className="h-12 flex-1 bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                    className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none"
                     value={formData.whatsapp}
                     onChange={(e) => updateField("whatsapp", e.target.value)}
-                    placeholder="97..."
+                    placeholder="097..."
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold">Phone</label>
+                  <input
+                    className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none"
+                    value={formData.phone}
+                    onChange={(e) => updateField("phone", e.target.value)}
+                    placeholder="097..."
                   />
                 </div>
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-semibold">Phone Number</label>
+                <label className="text-sm font-semibold">Location Description</label>
                 <input
-                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                  value={formData.phone}
-                  onChange={(e) => updateField("phone", e.target.value)}
-                  placeholder="e.g. 097..."
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-semibold">
-                  Physical Location
-                </label>
-                <input
-                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                  className="h-12 w-full bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none"
                   value={formData.location}
                   onChange={(e) => updateField("location", e.target.value)}
-                  placeholder="e.g. Near Graduation Square, Riverside Campus"
+                  placeholder="e.g. Near Graduation Square"
                 />
               </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold">Latitude</label>
-                  <input
-                    readOnly
-                    className="h-12 w-full bg-muted/30 border rounded-lg px-4 outline-none cursor-not-allowed text-muted-foreground"
-                    value={formData.latitude}
-                    placeholder="Not set"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold">Longitude</label>
-                  <input
-                    readOnly
-                    className="h-12 w-full bg-muted/30 border rounded-lg px-4 outline-none cursor-not-allowed text-muted-foreground"
-                    value={formData.longitude}
-                    placeholder="Not set"
-                  />
-                </div>
-              </div>
-
-              <div className="pt-2">
-                <Button 
-                  variant="outline" 
-                  className="w-full h-12 gap-2 border-dashed rounded-xl hover:bg-muted/50 transition-colors"
-                  onClick={() => setStep(5)}
-                >
-                  <MapPin className="h-4 w-4 text-green-600" />
-                  Pick Location on Map
-                </Button>
-              </div>
-
+              <Button 
+                variant="outline" 
+                className="w-full h-12 border-dashed"
+                onClick={() => setStep(5)}
+              >
+                <MapPin className="h-4 w-4 mr-2 text-green-600" />
+                {formData.latitude ? "Change Map Location" : "Pick Location on Map"}
+              </Button>
             </div>
           </div>
         );
       case 5:
         return (
-          <div className="flex flex-col h-full space-y-4 animate-in fade-in duration-500">
+          <div className="space-y-4 flex flex-col h-full">
             <div className="space-y-2">
               <h2 className="text-2xl font-bold">Pick Your Spot</h2>
-              <p className="text-muted-foreground">
-                Click on the map to set your business coordinates.
-              </p>
+              <p className="text-muted-foreground">Tap on the map to set your coordinates.</p>
             </div>
-            <div className="flex-1 min-h-[400px] border rounded-2xl overflow-hidden relative group">
+            <div className="flex-1 min-h-[400px] border rounded-2xl overflow-hidden relative">
               <CampusMap 
                 ref={mapRef}
                 locations={[]}
                 center={mapCenter}
                 onMapClick={(coords) => {
-                  const [lat, lng] = coords;
-                  setTempCoords({ lat, lng });
-                }}
-                onPinClick={(coords) => {
-                  const [lat, lng] = coords;
-                  setTempCoords({ lat, lng });
+                  setTempCoords({ lat: coords[0], lng: coords[1] });
                   setShowConfirmLocation(true);
                 }}
               />
-              <div className="absolute top-4 left-4 right-4 p-3 bg-background/90 backdrop-blur-sm rounded-xl border shadow-lg pointer-events-none z-10 flex items-center gap-3">
-                <div className="h-8 w-8 rounded-lg bg-green-500/10 flex items-center justify-center text-green-600">
-                  <MapPin className="h-4 w-4" />
-                </div>
-                <p className="text-xs font-medium">Tap anywhere on the map to select your location</p>
-              </div>
-              <div className="absolute top-24 right-4 z-[20]">
-                <MapControls
-                  onZoomIn={() => mapRef.current?.zoomIn()}
-                  onZoomOut={() => mapRef.current?.zoomOut()}
-                  onLocate={() => mapRef.current?.centerOnUser()}
-                  onLayerSwitch={() => mapRef.current?.switchLayer()}
-                />
-              </div>
             </div>
-            <div className="flex gap-3">
-              <Button
-                variant="outline"
-                onClick={() => setStep(4)}
-                className="flex-1 h-12 rounded-xl"
-              >
-                Cancel and Go Back
-              </Button>
-            </div>
-
+            <Button variant="outline" onClick={() => setStep(4)} className="h-12 w-full">Cancel</Button>
+            
             <Dialog open={showConfirmLocation} onOpenChange={setShowConfirmLocation}>
-              <DialogContent className="sm:max-w-[320px] p-4 rounded-2xl">
-                <DialogHeader className="space-y-1">
-                  <DialogTitle className="flex items-center gap-2 text-sm">
-                    <MapPin className="h-4 w-4 text-green-600" />
-                    Confirm Location
-                  </DialogTitle>
-                </DialogHeader>
-                <div className="space-y-3">
-                  <p className="text-[11px] text-muted-foreground leading-tight">
-                    Use these coordinates for your business?
-                  </p>
-                  <div className="p-3 bg-muted/30 rounded-xl border border-muted/20">
-                    <div className="flex justify-between items-center text-[10px] font-mono">
-                      <span className="text-muted-foreground uppercase font-bold tracking-widest">Lat</span>
-                      <span>{tempCoords?.lat.toFixed(6)}</span>
-                    </div>
-                    <div className="flex justify-between items-center text-[10px] font-mono mt-1">
-                      <span className="text-muted-foreground uppercase font-bold tracking-widest">Lng</span>
-                      <span>{tempCoords?.lng.toFixed(6)}</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex gap-1.5 mt-4">
-                  <Button
+              <DialogContent className="sm:max-w-[320px]">
+                <DialogHeader><DialogTitle>Confirm Location</DialogTitle></DialogHeader>
+                <p className="text-sm text-muted-foreground">Use these coordinates for your business?</p>
+                <DialogFooter className="flex-row gap-2">
+                  <Button variant="outline" onClick={() => setShowConfirmLocation(false)} className="flex-1">Reselect</Button>
+                  <Button 
                     onClick={() => {
                       if (tempCoords) {
                         updateField("latitude", tempCoords.lat.toString());
                         updateField("longitude", tempCoords.lng.toString());
                         setShowConfirmLocation(false);
                         setStep(4);
-                        toast({
-                          title: "Location Updated",
-                          description: "Business coordinates set.",
-                        });
                       }
                     }}
-                    className="flex-[2] bg-green-600 hover:bg-green-700 text-white rounded-lg h-8 text-[10px] font-bold shadow-sm"
-                  >
-                    Use Coordinates
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      setShowConfirmLocation(false);
-                      setTempCoords(null);
-                    }}
-                    className="flex-1 rounded-lg h-8 text-[10px] font-semibold bg-muted/50"
-                  >
-                    Reselect
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      setShowConfirmLocation(false);
-                      setTempCoords(null);
-                      setStep(4);
-                    }}
-                    className="flex-1 rounded-lg h-8 text-[10px] font-semibold text-destructive hover:text-destructive hover:bg-destructive/5 bg-destructive/5"
-                  >
-                    Cancel
-                  </Button>
-                </div>
+                    className="flex-1 bg-green-600 hover:bg-green-700 text-white"
+                  >Confirm</Button>
+                </DialogFooter>
               </DialogContent>
             </Dialog>
           </div>
         );
-      default:
-        return null;
+      default: return null;
     }
   };
 
   const getStepTips = () => {
     switch (step) {
-      case 1:
-        return "Keep your business name concise and upload a clear logo. This helps customers identify your brand quickly in this application.";
-      case 2:
-        return "Detailed business hours and a clear description help your customers know exactly why and when to visit your shop.";
-      case 3:
-        return "List your main products or services with clear prices. High-quality descriptions help build trust with potential customers.";
-      case 4:
-        return "Make sure your WhatsApp and phone numbers are correct. A specific location description helps customers find you easily on campus.";
-      default:
-        return "";
+      case 1: return "Upload a clear logo and cover image to make your business stand out.";
+      case 2: return "Be descriptive! Let customers know what makes your business special.";
+      case 3: return "Add at least one product or service to help customers understand what you offer.";
+      case 4: return "Correct contact info ensures customers can reach you easily.";
+      default: return "";
     }
   };
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
     try {
-      // Basic validation
       if (!formData.name) {
-        toast({
-          title: "Name required",
-          description: "Please enter a business name",
-          variant: "destructive",
-        });
+        toast({ title: "Name required", variant: "destructive" });
         setStep(1);
         return;
       }
-
-      await apiRequest("POST", "/api/businesses", {
-        ...formData,
-        category: "General", // Default for now
-        status: "live",
-      });
-
-      toast({
-        title: "Success!",
-        description: "Your business is now live on campus.",
-      });
+      await apiRequest("POST", "/api/businesses", { ...formData, category: "General", status: "live" });
+      toast({ title: "Success!", description: "Your business is now live." });
       queryClient.invalidateQueries({ queryKey: ["/api/businesses"] });
       queryClient.invalidateQueries({ queryKey: ["/api/my-business"] });
-      setLocation("/profile"); // Redirect to profile where "My Business" is
+      setLocation("/profile");
     } catch (error: any) {
-      toast({
-        title: "Publication failed",
-        description:
-          error.message || "There was an error publishing your business.",
-        variant: "destructive",
-      });
+      toast({ title: "Error", description: error.message, variant: "destructive" });
     } finally {
       setIsSubmitting(false);
     }
@@ -992,459 +584,72 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
 
   return (
     <div className="flex flex-col h-screen bg-background overflow-hidden">
-      {/* Mini Sub-header */}
       <div className="h-10 flex items-center px-4 gap-4 shrink-0 bg-background/50 backdrop-blur-sm sticky top-0 z-50">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onBack}
-          className="rounded-full h-8 w-8"
-          data-testid="button-back"
-        >
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
-        <div className="h-8 w-8 bg-green-500/10 rounded-lg flex items-center justify-center">
-          <Store className="h-4 w-4 text-green-600" />
-        </div>
+        <Button variant="ghost" size="icon" onClick={onBack} className="h-8 w-8"><ArrowLeft className="h-4 w-4" /></Button>
+        <div className="h-8 w-8 bg-green-500/10 rounded-lg flex items-center justify-center"><Store className="h-4 w-4 text-green-600" /></div>
         <div>
-          <h2 className="text-xs font-bold leading-none">
-            Set Up Your Business
-          </h2>
-          <p className="text-[10px] text-muted-foreground">
-            Join the campus marketplace
-          </p>
+          <h2 className="text-xs font-bold leading-none">Set Up Your Business</h2>
+          <p className="text-[10px] text-muted-foreground">Join the campus marketplace</p>
         </div>
       </div>
+      
       <div className="flex flex-1 overflow-hidden relative">
-        <div className="w-16 hover:w-64 bg-background flex flex-col shrink-0 relative py-8 px-4 transition-all duration-500 ease-in-out border-none group/nav-container overflow-hidden z-40">
+        <div className="w-16 hover:w-64 bg-background flex flex-col shrink-0 py-8 px-4 transition-all duration-500 border-r overflow-hidden group/nav">
           <div className="space-y-6">
-            {[
-              { id: 1, label: "Identity & Branding" },
-              { id: 2, label: "Business Info" },
-              { id: 3, label: "Products & Services" },
-              { id: 4, label: "Contact & Location" },
-            ].map((s) => (
-              <div
-                key={s.id}
-                className={`flex items-center gap-4 cursor-pointer transition-all duration-500 group/item ${
-                  step === s.id ? "opacity-100" : "opacity-30 hover:opacity-100"
-                }`}
-                onClick={() => setStep(s.id)}
-              >
-                <div
-                  className={`h-8 w-8 shrink-0 rounded-xl flex items-center justify-center text-xs font-bold transition-all duration-500 ${
-                    step === s.id
-                      ? "bg-green-600 text-white shadow-lg shadow-green-600/20 scale-110"
-                      : "bg-muted text-muted-foreground group-hover/item:bg-muted-foreground/10"
-                  }`}
-                >
-                  {s.id}
-                </div>
-                <span
-                  className={`text-xs font-bold whitespace-nowrap transition-all duration-500 ${
-                    step === s.id
-                      ? "opacity-100 translate-x-0"
-                      : "opacity-0 -translate-x-4 group-hover/nav-container:opacity-100 group-hover/nav-container:translate-x-0"
-                  }`}
-                >
-                  {s.label}
+            {[1, 2, 3, 4].map(s => (
+              <div key={s} onClick={() => setStep(s)} className={`flex items-center gap-4 cursor-pointer ${step === s ? "opacity-100" : "opacity-30"}`}>
+                <div className={`h-8 w-8 rounded-xl flex items-center justify-center text-xs font-bold ${step === s ? "bg-green-600 text-white" : "bg-muted text-muted-foreground"}`}>{s}</div>
+                <span className={`text-xs font-bold whitespace-nowrap transition-opacity duration-300 opacity-0 group-hover/nav:opacity-100`}>
+                  {s === 1 ? "Branding" : s === 2 ? "Info" : s === 3 ? "Products" : "Contact"}
                 </span>
               </div>
             ))}
           </div>
         </div>
 
-        <main className="flex-1 bg-background flex items-start justify-center p-4 md:p-8 md:pt-6 overflow-y-auto">
-          <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-8 lg:gap-12">
+        <main className="flex-1 bg-background flex items-start justify-center p-4 md:p-8 overflow-y-auto">
+          <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-8">
             <div className="space-y-8">
               {renderStep()}
-
-              <div className="space-y-4 pt-12 border-t">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground/60">
-                  Help & Tips
-                </p>
-                <div className="p-8 bg-muted/20 rounded-2xl border border-dashed border-muted/50 flex flex-col items-center justify-center text-center">
-                  <Layout className="h-8 w-8 text-muted-foreground/40 mb-3" />
-                  <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
-                    {getStepTips()}
-                  </p>
-                </div>
-              </div>
-
-              {/* Desktop Navigation buttons */}
-              <div className="hidden lg:block">
-                <NavigationButtons
-                  step={step}
-                  setStep={setStep}
-                  isSubmitting={isSubmitting}
-                  handleSubmit={handleSubmit}
-                />
-              </div>
-              <div className="h-[20vh] hidden lg:block" aria-hidden="true" />
-            </div>
-
-            <div className="relative">
-              <div className="space-y-6 py-4">
-                <div className="flex items-center justify-between">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
-                    Live Preview
-                  </p>
-                  <div className="flex gap-1">
-                    <div className="h-1.5 w-1.5 rounded-full bg-green-500"></div>
-                    <div className="h-1.5 w-1.5 rounded-full bg-muted"></div>
-                    <div className="h-1.5 w-1.5 rounded-full bg-muted"></div>
+              {step < 5 && (
+                <>
+                  <div className="p-8 bg-muted/20 rounded-2xl border border-dashed flex flex-col items-center text-center">
+                    <Layout className="h-8 w-8 text-muted-foreground/40 mb-3" />
+                    <p className="text-sm text-muted-foreground max-w-sm">{getStepTips()}</p>
                   </div>
-                </div>
-
-                {/* Card Type Switcher Tabs */}
-                <div className="flex gap-2 overflow-x-auto pb-2">
-                  <button
-                    onClick={() => setPreviewCardType('business')}
-                    className={`px-3 py-1.5 text-[10px] font-bold rounded-lg whitespace-nowrap transition-colors ${
-                      previewCardType === 'business'
-                        ? 'bg-green-600 text-white'
-                        : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                    }`}
-                    data-testid="tab-business-card"
-                  >Business Card</button>
-                  {formData.products.map((product: any) => (
-                    <button
-                      key={product.id}
-                      onClick={() => setPreviewCardType(product.id)}
-                      className={`px-3 py-1.5 text-[10px] font-bold rounded-lg whitespace-nowrap transition-colors ${
-                        previewCardType === product.id
-                          ? 'bg-purple-600 text-white'
-                          : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                      }`}
-                      data-testid={`tab-product-card-${product.id}`}
-                    >
-                      {product.name || 'Product/Services'}
-                    </button>
-                  ))}
-                </div>
-
-                <Card className="overflow-hidden shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border-none ring-1 ring-black/5 bg-background transition-all duration-500">
-                  {previewCardType === 'business' ? (
-                    <>
-                      <div className="relative aspect-video bg-muted/30 flex items-center justify-center group overflow-hidden">
-                        {formData.coverImage ? (
-                          <img
-                            src={formData.coverImage}
-                            className="w-full h-full object-cover"
-                            alt="Cover"
-                          />
-                        ) : (
-                          <div className="flex flex-col items-center gap-2 text-muted-foreground/20">
-                            <ImageIcon className="h-12 w-12" />
-                            <span className="text-[10px] font-bold uppercase tracking-tighter">
-                              Cover Image
-                            </span>
-                          </div>
-                        )}
-                        {formData.logo && (
-                          <div className="absolute bottom-4 left-4 h-16 w-16 rounded-xl border-4 border-background bg-background shadow-xl overflow-hidden">
-                            <img
-                              src={formData.logo}
-                              className="w-full h-full object-cover"
-                              alt="Logo"
-                            />
-                          </div>
-                        )}
-                      </div>
-                      <div className="p-6 space-y-4">
-                        <div className="space-y-1">
-                          <div className="flex items-center justify-between gap-4">
-                            <h3 className="text-xl font-bold truncate leading-tight">
-                              {formData.name || "Business Name"}
-                            </h3>
-                            <Badge
-                              variant="secondary"
-                              className={`border-none text-[9px] h-5 px-2 font-bold uppercase tracking-wider shrink-0 ${
-                                formData.isOpen 
-                                  ? "bg-green-500/10 text-green-600" 
-                                  : "bg-red-400/15 text-red-600"
-                              }`}
-                            >
-                              {formData.isOpen ? "Open" : "Closed"}
-                            </Badge>
-                          </div>
-                          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-                            {formData.description ||
-                              "Your business description will appear here. Tell customers what you offer."}
-                          </p>
+                  <NavigationButtons step={step} setStep={setStep} isSubmitting={isSubmitting} handleSubmit={handleSubmit} />
+                </>
+              )}
+            </div>
+            
+            <div className="hidden lg:block">
+              <div className="sticky top-4 space-y-6">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">Live Preview</p>
+                <Card className="overflow-hidden shadow-xl border-none ring-1 ring-black/5">
+                  <div className="aspect-video bg-muted/30 relative">
+                    {formData.coverImage && <img src={formData.coverImage} className="w-full h-full object-cover" alt="Cover" />}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-4">
+                      <div className="flex items-center gap-3">
+                        <div className="h-10 w-10 rounded-lg bg-background border p-1 overflow-hidden">
+                          {formData.logo ? <img src={formData.logo} className="w-full h-full object-contain" alt="Logo" /> : <Store className="h-full w-full p-1" />}
                         </div>
-
-                        <div className="space-y-4 pt-2">
-                          <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
-                            Featured Products
-                          </p>
-                          <div className="grid grid-cols-2 gap-3">
-                            {formData.products.length > 0 ? (
-                              formData.products.slice(0, 2).map((p: any) => (
-                                <div
-                                  key={p.id}
-                                  className="p-3 bg-muted/30 rounded-xl border border-primary/5 hover:bg-muted/50 transition-colors cursor-pointer"
-                                  onClick={() => setPreviewCardType(p.id)}
-                                >
-                                  <p className="text-[11px] font-bold truncate mb-1">
-                                    {p.name || "Product Name"}
-                                  </p>
-                                  <p className="text-[10px] text-green-600 font-bold">
-                                    {p.price ? `K${p.price}` : "Free/Ask"}
-                                  </p>
-                                </div>
-                              ))
-                            ) : (
-                              <>
-                                <div className="h-16 bg-muted/50 rounded-xl animate-pulse border border-primary/5"></div>
-                                <div className="h-16 bg-muted/50 rounded-xl animate-pulse border border-primary/5"></div>
-                              </>
-                            )}
-                          </div>
-                        </div>
-
-                        {formData.location && (
-                          <div className="space-y-2 pt-2">
-                            <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
-                              Location
-                            </p>
-                            <div className="flex items-center justify-between gap-3">
-                              <div className="flex items-center gap-2 truncate">
-                                <MapPin className="h-3.5 w-3.5 text-green-600 shrink-0" />
-                                <p className="text-xs font-bold leading-tight uppercase truncate">
-                                  {formData.location}
-                                </p>
-                              </div>
-                              {formData.latitude && formData.longitude && (
-                                <Button 
-                                  variant="outline" 
-                                  size="sm" 
-                                  className="h-7 px-3 text-[10px] font-bold rounded-lg border-green-600/20 text-green-600 hover:bg-green-600/5 shrink-0"
-                                  onClick={() => {
-                                    localStorage.setItem('businessPinCoords', JSON.stringify({
-                                      lat: parseFloat(formData.latitude),
-                                      lng: parseFloat(formData.longitude)
-                                    }));
-                                    onViewMap?.();
-                                  }}
-                                >
-                                  See on Map
-                                </Button>
-                              )}
-                            </div>
-                          </div>
-                        )}
-
-                        <div className="space-y-2 pt-2">
-                          <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
-                            Business Hours
-                          </p>
-                          <div className="p-3 bg-muted/30 rounded-xl border border-primary/5">
-                            <div className="grid grid-cols-3 gap-x-4 gap-y-2">
-                              {formData.hours.split(" | ").map((hour, idx) => (
-                                <p
-                                  key={idx}
-                                  className="text-[10px] text-muted-foreground leading-tight"
-                                >
-                                  {hour}
-                                </p>
-                              )) || (
-                                <p className="text-[10px] text-muted-foreground">
-                                  Hours not set
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="pt-6 border-t flex items-center justify-between">
-                          <div className="flex gap-2">
-                            <div className="h-8 w-8 rounded-lg bg-green-500/10 flex items-center justify-center text-green-600">
-                              <Store className="h-4 w-4" />
-                            </div>
-                            <div className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center text-muted-foreground/40">
-                              <MapPin className="h-4 w-4" />
-                            </div>
-                          </div>
-                          <div className="px-3 py-1.5 bg-muted/50 rounded-full text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60">
-                            Updated just now
-                          </div>
+                        <div className="text-white">
+                          <h3 className="text-sm font-bold truncate max-w-[180px]">{formData.name || "Business Name"}</h3>
+                          <div className="flex items-center gap-1 text-[10px] opacity-80"><MapPin className="h-3 w-3" /><span>{formData.location || "Campus Location"}</span></div>
                         </div>
                       </div>
-                    </>
-                  ) : (
-                    (() => {
-                      const product = formData.products.find((p: any) => p.id === previewCardType);
-                      return product ? (
-                        <div className="p-6 space-y-4">
-                          <div className="aspect-square bg-muted/30 rounded-xl border border-primary/5 flex items-center justify-center overflow-hidden">
-                            {product.images && product.images.length > 0 ? (
-                              <img
-                                src={product.images[0]}
-                                className="w-full h-full object-cover"
-                                alt={product.name}
-                                onError={(e) => {
-                                  e.currentTarget.style.display = 'none';
-                                }}
-                              />
-                            ) : (
-                              <div className="flex flex-col items-center gap-2 text-muted-foreground/20">
-                                <ImageIcon className="h-16 w-16" />
-                                <span className="text-[10px] font-bold uppercase tracking-tighter">
-                                  {product.type === 'service' ? 'Service Image' : 'Product Image'}
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                          {product.images && product.images.length > 1 && (
-                            <div className="space-y-1">
-                              <p className="text-[9px] font-bold uppercase text-muted-foreground/60 tracking-wider">
-                                Additional Images
-                              </p>
-                              <div className="flex gap-2 overflow-x-auto pb-1">
-                                {product.images.slice(1).map((img: string, idx: number) => (
-                                  <div key={idx} className="h-12 w-12 rounded-lg flex-shrink-0 overflow-hidden border border-muted/20 bg-muted/10">
-                                    <img
-                                      src={img}
-                                      className="w-full h-full object-cover"
-                                      alt={`Additional ${idx + 1}`}
-                                      onError={(e) => {
-                                        e.currentTarget.style.display = 'none';
-                                      }}
-                                    />
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                          <div className="space-y-2">
-                            <div className="flex items-center justify-between gap-2 flex-wrap">
-                              <h3 className="text-xl font-bold truncate leading-tight">
-                                {product.name || "Product Name"}
-                              </h3>
-                              <div className="flex gap-2 flex-wrap">
-                                {product.is_featured && (
-                                  <Badge className="bg-yellow-500/10 text-yellow-600 border-none text-[9px] font-bold uppercase tracking-wider">
-                                    ⭐ Featured
-                                  </Badge>
-                                )}
-                                {product.badges && product.badges.map((badge: string) => (
-                                  <Badge key={badge} className={`text-[9px] font-bold uppercase tracking-wider border-none ${
-                                    badge === 'new' ? 'bg-blue-500/10 text-blue-600' :
-                                    badge === 'popular' ? 'bg-pink-500/10 text-pink-600' :
-                                    badge === 'best_value' ? 'bg-green-500/10 text-green-600' :
-                                    badge === 'limited_offer' ? 'bg-red-500/10 text-red-600' : ''
-                                  }`}>
-                                    {badge === 'new' ? '🆕' : badge === 'popular' ? '🔥' : badge === 'best_value' ? '💎' : '⏰'} {badge.replace('_', ' ')}
-                                  </Badge>
-                                ))}
-                                <Badge className={`text-[9px] font-bold uppercase tracking-wider ${
-                                  product.type === 'service' 
-                                    ? 'bg-blue-500/10 text-blue-600 border-none' 
-                                    : 'bg-orange-500/10 text-orange-600 border-none'
-                                }`}>
-                                  {product.type === 'service' ? 'Service' : 'Product'}
-                                </Badge>
-                              </div>
-                            </div>
-                            <p className="text-lg font-bold text-green-600">
-                              {product.pricing_mode === 'free' 
-                                ? 'Free' 
-                                : product.pricing_mode === 'negotiable' 
-                                  ? 'Price on Request'
-                                  : product.pricing_mode === 'starting_from'
-                                    ? product.price ? `From K${product.price}` : 'Price TBD'
-                                    : product.price ? `K${product.price}` : "Price TBD"}
-                            </p>
-                            <p className="text-xs text-muted-foreground leading-relaxed">
-                              {product.description || "No description provided"}
-                            </p>
-                          </div>
-                          <div className="pt-4 border-t space-y-3">
-                            <div className="flex items-center justify-between">
-                              <span className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
-                                Stock
-                              </span>
-                              <Badge className={`border-none text-[9px] font-bold ${
-                                product.availability_status === 'in_stock' ? 'bg-green-500/10 text-green-600' :
-                                product.availability_status === 'limited' ? 'bg-yellow-500/10 text-yellow-600' :
-                                'bg-red-500/10 text-red-600'
-                              }`}>
-                                {product.availability_status === 'in_stock' ? 'In Stock' :
-                                 product.availability_status === 'limited' ? 'Limited' : 'Out of Stock'}
-                              </Badge>
-                            </div>
-                            <div className="flex items-center justify-between">
-                              <span className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
-                                {product.type === 'service' ? 'Offered By' : 'Sold By'}
-                              </span>
-                              <span className="text-xs font-bold">
-                                {formData.name || "Business"}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      ) : null;
-                    })()
-                  )}
+                    </div>
+                  </div>
+                  <CardContent className="p-4 space-y-4">
+                    <p className="text-xs text-muted-foreground line-clamp-2">{formData.description || "Describe your business..."}</p>
+                    <div className="flex items-center gap-2 text-[10px] font-bold text-green-600 bg-green-500/5 p-2 rounded-lg"><Clock className="h-3 w-3" /><span>{formData.openingHours || "Working hours..."}</span></div>
+                  </CardContent>
                 </Card>
-                <div className="lg:hidden">
-                  <NavigationButtons
-                    step={step}
-                    setStep={setStep}
-                    isSubmitting={isSubmitting}
-                    handleSubmit={handleSubmit}
-                  />
-                </div>
-                <div className="lg:hidden h-40 mt-[-27px] mb-[-27px]" aria-hidden="true" />
               </div>
             </div>
           </div>
         </main>
       </div>
-    </div>
-  );
-}
-
-function NavigationButtons({
-  step,
-  setStep,
-  isSubmitting,
-  handleSubmit,
-}: {
-  step: number;
-  setStep: (val: number | ((prev: number) => number)) => void;
-  isSubmitting: boolean;
-  handleSubmit: () => void;
-}) {
-  return (
-    <div className="flex items-center justify-center gap-6 sm:gap-12 mt-8 lg:mt-12 w-full">
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => setStep((prev) => Math.max(1, prev - 1))}
-        disabled={step === 1}
-        className="h-10 px-6 sm:px-8 rounded-full font-medium text-xs border border-muted/20 hover:bg-muted/5 transition-all active:scale-95 flex items-center gap-2"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back
-      </Button>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => {
-          if (step < 4) {
-            setStep((prev) => prev + 1);
-          } else {
-            handleSubmit();
-          }
-        }}
-        disabled={isSubmitting}
-        className="h-10 px-6 sm:px-8 rounded-full font-medium text-xs border-green-600/20 text-green-600 hover:bg-green-600/5 transition-all active:scale-95 flex items-center gap-2"
-      >
-        {step === 4 ? (isSubmitting ? "Saving..." : "Finish") : "Next"}
-        {step < 4 && <ArrowRight className="h-4 w-4" />}
-      </Button>
     </div>
   );
 }

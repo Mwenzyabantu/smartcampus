@@ -229,6 +229,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
   const [showConfirmLocation, setShowConfirmLocation] = useState(false);
   const [tempCoords, setTempCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [previewCardType, setPreviewCardType] = useState<'business' | string>('business');
+  const [carouselIndex, setCarouselIndex] = useState(0);
   const [formData, setFormData] = useState({
     name: "",
     logo: "",
@@ -341,6 +342,17 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
       activeDays.length > 0 ? activeDays.join(" | ") : "Closed",
     );
   }, [hoursConfig]);
+
+  // Carousel rotation for featured products
+  useEffect(() => {
+    if (formData.products.length <= 2) return;
+    
+    const timer = setInterval(() => {
+      setCarouselIndex((prev) => (prev + 1) % formData.products.length);
+    }, 4000);
+
+    return () => clearInterval(timer);
+  }, [formData.products.length]);
 
   const PRODUCT_CATEGORIES: Record<string, string[]> = {
     "Food & Dining": ["Fast Food", "Cakes & Bakery", "Beverages", "Groceries", "Snacks"],
@@ -1602,20 +1614,27 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                           </p>
                           <div className="grid grid-cols-2 gap-3">
                             {formData.products.length > 0 ? (
-                              formData.products.slice(0, 2).map((p: any) => (
-                                <div
-                                  key={p.id}
-                                  className="p-3 bg-muted/30 rounded-xl border border-primary/5 hover:bg-muted/50 transition-colors cursor-pointer"
-                                  onClick={() => setPreviewCardType(p.id)}
-                                >
-                                  <p className="text-[11px] font-bold truncate mb-1">
-                                    {p.name || "Product Name"}
-                                  </p>
-                                  <p className="text-[10px] text-green-600 font-bold">
-                                    {p.price ? `K${p.price}` : "Free/Ask"}
-                                  </p>
-                                </div>
-                              ))
+                              (() => {
+                                const visibleProducts = [];
+                                for (let i = 0; i < 2; i++) {
+                                  const idx = (carouselIndex + i) % formData.products.length;
+                                  visibleProducts.push(formData.products[idx]);
+                                }
+                                return visibleProducts.map((p: any) => (
+                                  <div
+                                    key={p.id}
+                                    className="p-3 bg-muted/30 rounded-xl border border-primary/5 hover:bg-muted/50 transition-colors cursor-pointer animate-in fade-in duration-500"
+                                    onClick={() => setPreviewCardType(p.id)}
+                                  >
+                                    <p className="text-[11px] font-bold truncate mb-1">
+                                      {p.name || "Product Name"}
+                                    </p>
+                                    <p className="text-[10px] text-green-600 font-bold">
+                                      {p.price ? `K${p.price}` : "Free/Ask"}
+                                    </p>
+                                  </div>
+                                ));
+                              })()
                             ) : (
                               <>
                                 <div className="h-16 bg-muted/50 rounded-xl animate-pulse border border-primary/5"></div>

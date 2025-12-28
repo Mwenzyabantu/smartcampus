@@ -19,6 +19,8 @@ import {
   ChevronDown,
   ChevronUp,
   Trash2,
+  Maximize2,
+  X,
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Card } from "@/components/ui/card";
@@ -45,18 +47,20 @@ function ProductImageSlideshow({ images, name }: { images: string[]; name: strin
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const longPressTimerRef = useRef<NodeJS.Timeout | null>(null);
 
+  const [showMagnified, setShowMagnified] = useState(false);
+
   const nextImage = () => {
     setCurrentIndex((prev) => (prev + 1) % images.length);
   };
 
   useEffect(() => {
-    if (!isPaused && images.length > 1) {
+    if (!isPaused && images.length > 1 && !showMagnified) {
       timerRef.current = setInterval(nextImage, 3000);
     }
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [isPaused, images.length, currentIndex]);
+  }, [isPaused, images.length, currentIndex, showMagnified]);
 
   const handlePointerDown = () => {
     longPressTimerRef.current = setTimeout(() => {
@@ -68,7 +72,7 @@ function ProductImageSlideshow({ images, name }: { images: string[]; name: strin
     if (longPressTimerRef.current) {
       clearTimeout(longPressTimerRef.current);
     }
-    if (!isPaused) {
+    if (!isPaused && !showMagnified) {
       nextImage();
     } else {
       setIsPaused(false);
@@ -104,15 +108,20 @@ function ProductImageSlideshow({ images, name }: { images: string[]; name: strin
         </div>
       )}
 
-      <Button
-        variant="ghost"
-        size="icon"
-        className="absolute bottom-2 right-2 h-7 w-7 bg-background/20 hover:bg-background/40 backdrop-blur-sm text-foreground/60 hover:text-foreground border-none rounded-full"
-        onClick={downloadImage}
-        title="Download Image"
-      >
-        <Download className="h-3 w-3" />
-      </Button>
+      <div className="absolute bottom-2 right-2 flex gap-2">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7 bg-background/20 hover:bg-background/40 backdrop-blur-sm text-foreground/60 hover:text-foreground border-none rounded-full"
+          onClick={(e) => {
+            e.stopPropagation();
+            setShowMagnified(true);
+          }}
+          title="Magnify Image"
+        >
+          <Maximize2 className="h-3 w-3" />
+        </Button>
+      </div>
 
       {images.length > 1 && (
         <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1 px-2 py-1 bg-black/10 backdrop-blur-sm rounded-full pointer-events-none">
@@ -124,6 +133,53 @@ function ProductImageSlideshow({ images, name }: { images: string[]; name: strin
           ))}
         </div>
       )}
+
+      <Dialog open={showMagnified} onOpenChange={setShowMagnified}>
+        <DialogContent className="max-w-4xl p-0 overflow-hidden bg-black/95 border-none shadow-2xl rounded-2xl">
+          <div className="relative aspect-square sm:aspect-video flex items-center justify-center group">
+            <img
+              src={images[currentIndex]}
+              className="w-full h-full object-contain"
+              alt={`${name} - Magnified ${currentIndex + 1}`}
+            />
+            
+            <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <Button
+                variant="outline"
+                size="sm"
+                className="bg-background/10 border-white/20 text-white hover:bg-background/20 rounded-full h-9 px-4 gap-2 backdrop-blur-md"
+                onClick={downloadImage}
+              >
+                <Download className="h-4 w-4" />
+                Download
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                className="bg-background/10 border-white/20 text-white hover:bg-background/20 rounded-full h-9 w-9 backdrop-blur-md"
+                onClick={() => setShowMagnified(false)}
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+
+            {images.length > 1 && (
+              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 p-2 bg-white/10 backdrop-blur-md rounded-full">
+                {images.map((_, idx) => (
+                  <button
+                    key={idx}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setCurrentIndex(idx);
+                    }}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${idx === currentIndex ? 'w-6 bg-white' : 'w-2 bg-white/30 hover:bg-white/50'}`}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

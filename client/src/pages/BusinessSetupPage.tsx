@@ -260,7 +260,7 @@ function ProductCardImageMiniSlideshow({ images, name, price }: { images: string
     <div className="w-full h-full relative overflow-hidden rounded-lg group">
       <img
         src={images[currentIndex]}
-        className="w-full h-full object-contain transition-opacity duration-500 group-hover:scale-105 transition-transform duration-500 [image-rendering:auto] bg-muted/5"
+        className="w-full h-full object-cover transition-opacity duration-500 group-hover:scale-105 transition-transform duration-500 [image-rendering:auto]"
         alt="Product Preview"
         loading="eager"
       />
@@ -1763,7 +1763,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                         {formData.coverImage ? (
                           <img
                             src={formData.coverImage}
-                            className="w-full h-full object-contain [image-rendering:auto] bg-muted/5"
+                            className="w-full h-full object-cover [image-rendering:auto]"
                             alt="Cover"
                             loading="eager"
                           />
@@ -1779,7 +1779,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                           <div className="absolute bottom-4 left-4 h-16 w-16 rounded-xl border-4 border-background bg-background shadow-xl overflow-hidden">
                             <img
                               src={formData.logo}
-                              className="w-full h-full object-contain [image-rendering:auto]"
+                              className="w-full h-full object-cover [image-rendering:auto]"
                               alt="Logo"
                               loading="eager"
                             />
@@ -2041,7 +2041,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                           <div className="aspect-square bg-muted/30 rounded-xl border border-primary/5 flex items-center justify-center overflow-hidden relative">
                             <img
                               src={product.images[0]}
-                              className="w-full h-full object-contain [image-rendering:auto] bg-muted/5"
+                              className="w-full h-full object-cover [image-rendering:auto]"
                               alt={product.name}
                               loading="eager"
                             />
@@ -2064,7 +2064,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                                   <div key={idx} className="h-12 w-12 rounded-lg flex-shrink-0 overflow-hidden border border-muted/20 bg-muted/10">
                                     <img
                                       src={img}
-                                      className="w-full h-full object-contain [image-rendering:auto]"
+                                      className="w-full h-full object-cover [image-rendering:auto]"
                                       alt={`Additional ${idx + 1}`}
                                       loading="eager"
                                       onError={(e) => {

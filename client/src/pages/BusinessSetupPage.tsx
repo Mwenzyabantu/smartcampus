@@ -1546,7 +1546,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
 
       await apiRequest("POST", "/api/businesses", {
         ...formData,
-        category: "General", // Default for now
+        category: formData.products[0]?.category || "General",
         status: "live",
       });
 
@@ -1554,8 +1554,13 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
         title: "Success!",
         description: "Your business is now live on campus.",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/businesses"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/my-business"] });
+      
+      // Invalidate queries to ensure profile and map show the new data
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["/api/businesses"] }),
+        queryClient.invalidateQueries({ queryKey: ["/api/my-business"] })
+      ]);
+      
       setLocation("/profile"); // Redirect to profile where "My Business" is
     } catch (error: any) {
       toast({

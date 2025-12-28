@@ -1,5 +1,8 @@
 import { Button } from "@/components/ui/button";
 import {
+  Download,
+  Pause,
+  Play,
   ArrowLeft,
   Store,
   Image as ImageIcon,
@@ -35,6 +38,95 @@ import {
 } from "@/components/ui/dialog";
 import { CampusMap, type CampusMapHandle } from "@/components/CampusMap";
 import { MapControls } from "@/components/MapControls";
+
+function ProductImageSlideshow({ images, name }: { images: string[]; name: string }) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const longPressTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const nextImage = () => {
+    setCurrentIndex((prev) => (prev + 1) % images.length);
+  };
+
+  useEffect(() => {
+    if (!isPaused && images.length > 1) {
+      timerRef.current = setInterval(nextImage, 3000);
+    }
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [isPaused, images.length, currentIndex]);
+
+  const handlePointerDown = () => {
+    longPressTimerRef.current = setTimeout(() => {
+      setIsPaused(true);
+    }, 500);
+  };
+
+  const handlePointerUp = () => {
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current);
+    }
+    if (!isPaused) {
+      nextImage();
+    } else {
+      setIsPaused(false);
+    }
+  };
+
+  const downloadImage = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const link = document.createElement('a');
+    link.href = images[currentIndex];
+    link.download = `${name.replace(/\s+/g, '-').toLowerCase()}-${currentIndex + 1}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  return (
+    <div 
+      className="relative w-full h-full cursor-pointer select-none"
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      <img
+        src={images[currentIndex]}
+        className="w-full h-full object-cover transition-opacity duration-500"
+        alt={`${name} - Image ${currentIndex + 1}`}
+      />
+      
+      {isPaused && (
+        <div className="absolute inset-0 bg-black/20 flex items-center justify-center pointer-events-none">
+          <Pause className="h-8 w-8 text-white opacity-50" />
+        </div>
+      )}
+
+      <Button
+        variant="ghost"
+        size="icon"
+        className="absolute bottom-2 right-2 h-7 w-7 bg-background/20 hover:bg-background/40 backdrop-blur-sm text-foreground/60 hover:text-foreground border-none rounded-full"
+        onClick={downloadImage}
+        title="Download Image"
+      >
+        <Download className="h-3 w-3" />
+      </Button>
+
+      {images.length > 1 && (
+        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1 px-2 py-1 bg-black/10 backdrop-blur-sm rounded-full pointer-events-none">
+          {images.map((_, idx) => (
+            <div 
+              key={idx} 
+              className={`h-1 rounded-full transition-all duration-300 ${idx === currentIndex ? 'w-4 bg-white' : 'w-1 bg-white/40'}`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () => void; onViewMap?: () => void }) {
   const { toast } = useToast();
@@ -1324,16 +1416,9 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                       const product = formData.products.find((p: any) => p.id === previewCardType);
                       return product ? (
                         <div className="p-6 space-y-4">
-                          <div className="aspect-square bg-muted/30 rounded-xl border border-primary/5 flex items-center justify-center overflow-hidden">
+                          <div className="aspect-square bg-muted/30 rounded-xl border border-primary/5 flex items-center justify-center overflow-hidden relative">
                             {product.images && product.images.length > 0 ? (
-                              <img
-                                src={product.images[0]}
-                                className="w-full h-full object-cover"
-                                alt={product.name}
-                                onError={(e) => {
-                                  e.currentTarget.style.display = 'none';
-                                }}
-                              />
+                              <ProductImageSlideshow images={product.images} name={product.name} />
                             ) : (
                               <div className="flex flex-col items-center gap-2 text-muted-foreground/20">
                                 <ImageIcon className="h-16 w-16" />

@@ -217,7 +217,7 @@ export class DatabaseStorage implements IStorage {
 
   // Businesses
   async getAllBusinesses(): Promise<Business[]> {
-    return await db.select().from(businesses).orderBy(asc(businesses.name));
+    return await db.select().from(businesses).where(eq(businesses.status, 'live')).orderBy(asc(businesses.name));
   }
 
   async getLiveBusinesses(): Promise<Business[]> {
@@ -256,16 +256,24 @@ export class DatabaseStorage implements IStorage {
   async searchBusinesses(query: string): Promise<Business[]> {
     const searchPattern = `%${query}%`;
     return await db.select().from(businesses).where(
-      or(
-        like(businesses.name, searchPattern),
-        like(businesses.category, searchPattern),
-        like(businesses.description, searchPattern)
+      and(
+        eq(businesses.status, 'live'),
+        or(
+          like(businesses.name, searchPattern),
+          like(businesses.category, searchPattern),
+          like(businesses.description, searchPattern)
+        )
       )
     );
   }
 
   async getBusinessesByCategory(category: string): Promise<Business[]> {
-    return await db.select().from(businesses).where(eq(businesses.category, category));
+    return await db.select().from(businesses).where(
+      and(
+        eq(businesses.status, 'live'),
+        eq(businesses.category, category)
+      )
+    );
   }
 
   async getPendingBusinesses(): Promise<Business[]> {
@@ -274,7 +282,7 @@ export class DatabaseStorage implements IStorage {
 
   // Events
   async getAllEvents(): Promise<Event[]> {
-    return await db.select().from(events).orderBy(desc(events.date));
+    return await db.select().from(events).where(eq(events.status, 'live')).orderBy(desc(events.date));
   }
 
   async getLiveEvents(): Promise<Event[]> {
@@ -304,10 +312,13 @@ export class DatabaseStorage implements IStorage {
   async searchEvents(query: string): Promise<Event[]> {
     const searchPattern = `%${query}%`;
     return await db.select().from(events).where(
-      or(
-        like(events.title, searchPattern),
-        like(events.organizer, searchPattern),
-        like(events.category, searchPattern)
+      and(
+        eq(events.status, 'live'),
+        or(
+          like(events.title, searchPattern),
+          like(events.organizer, searchPattern),
+          like(events.category, searchPattern)
+        )
       )
     );
   }

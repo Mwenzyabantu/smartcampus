@@ -260,8 +260,9 @@ function ProductCardImageMiniSlideshow({ images, name, price }: { images: string
     <div className="w-full h-full relative overflow-hidden rounded-lg group">
       <img
         src={images[currentIndex]}
-        className="w-full h-full object-cover transition-opacity duration-500 group-hover:scale-105 transition-transform duration-500 [image-rendering:auto]"
+        className="w-full h-full object-contain transition-opacity duration-500 group-hover:scale-105 transition-transform duration-500 [image-rendering:auto] bg-muted/5"
         alt="Product Preview"
+        loading="eager"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-2">
         <p className="text-[10px] font-bold text-white truncate leading-tight">
@@ -1762,8 +1763,9 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                         {formData.coverImage ? (
                           <img
                             src={formData.coverImage}
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-contain [image-rendering:auto] bg-muted/5"
                             alt="Cover"
+                            loading="eager"
                           />
                         ) : (
                           <div className="flex flex-col items-center gap-2 text-muted-foreground/20">
@@ -1777,8 +1779,9 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                           <div className="absolute bottom-4 left-4 h-16 w-16 rounded-xl border-4 border-background bg-background shadow-xl overflow-hidden">
                             <img
                               src={formData.logo}
-                              className="w-full h-full object-cover"
+                              className="w-full h-full object-contain [image-rendering:auto]"
                               alt="Logo"
+                              loading="eager"
                             />
                           </div>
                         )}
@@ -2036,9 +2039,12 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                       return product ? (
                         <div className="p-6 space-y-4">
                           <div className="aspect-square bg-muted/30 rounded-xl border border-primary/5 flex items-center justify-center overflow-hidden relative">
-                            {product.images && product.images.length > 0 ? (
-                              <ProductImageSlideshow images={product.images} name={product.name} />
-                            ) : (
+                            <img
+                              src={product.images[0]}
+                              className="w-full h-full object-contain [image-rendering:auto] bg-muted/5"
+                              alt={product.name}
+                              loading="eager"
+                            />
                               <div className="flex flex-col items-center gap-2 text-muted-foreground/20">
                                 <ImageIcon className="h-16 w-16" />
                                 <span className="text-[10px] font-bold uppercase tracking-tighter">
@@ -2057,8 +2063,9 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                                   <div key={idx} className="h-12 w-12 rounded-lg flex-shrink-0 overflow-hidden border border-muted/20 bg-muted/10">
                                     <img
                                       src={img}
-                                      className="w-full h-full object-cover"
+                                      className="w-full h-full object-contain [image-rendering:auto]"
                                       alt={`Additional ${idx + 1}`}
+                                      loading="eager"
                                       onError={(e) => {
                                         e.currentTarget.style.display = 'none';
                                       }}

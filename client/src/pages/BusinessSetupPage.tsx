@@ -43,6 +43,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { CampusMap, type CampusMapHandle } from "@/components/CampusMap";
 import { MapControls } from "@/components/MapControls";
@@ -1255,6 +1256,8 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                 <div className="phone-input-container">
                   <PhoneInput
                     defaultCountry="ZM"
+                    international
+                    withCountryCallingCode
                     value={formData.whatsapp}
                     onChange={(val) => {
                       // val will be the full international number string
@@ -1264,31 +1267,14 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                       }
 
                       // We want to extract the digits of the actual number (excluding country code)
-                      // react-phone-number-input's value is always international (e.g. +260967367234)
-                      // We can't easily know the country code length without a library, 
-                      // but we can enforce a total digit limit that covers prefix + 9 digits.
-                      
                       const digits = val.replace(/\D/g, "");
                       
                       // For Zambia (+260), the prefix is 3 digits. 3 + 9 = 12 digits.
-                      // Let's check the current country by looking at the val prefix.
-                      // If it's a 1-digit code (+1), max is 10. 2-digit (+44), max is 11. 3-digit (+260), max is 12.
-                      
-                      // However, to keep it simple and correct as per user request:
-                      // "only allow user to add to the country code 9 numbers"
-                      
-                      // We can use a heuristic: digits total length - country code length = 9
-                      // But the country code is part of the 'val'.
-                      
-                      // Let's use a simpler check: if we are adding a character, check if we're already at 9 local digits.
-                      // Since we don't have the country code separately here, we'll use a 12-digit total for Zambia
-                      // and a slightly flexible limit for others, but strictly 12 for the default (+260).
-                      
                       if (val.startsWith('+260') && digits.length > 12) {
                         return;
                       }
                       
-                      // Generic fallback to prevent extreme overflow seen in screenshots
+                      // Generic fallback to prevent extreme overflow
                       if (digits.length > 15) {
                         return;
                       }
@@ -1306,6 +1292,8 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                 <div className="phone-input-container">
                   <PhoneInput
                     defaultCountry="ZM"
+                    international
+                    withCountryCallingCode
                     value={formData.phone}
                     onChange={(val) => {
                       if (!val) {

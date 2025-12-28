@@ -398,11 +398,13 @@ export class DatabaseStorage implements IStorage {
 
     const [totalBusinessesResult] = await db
       .select({ count: sql<number>`count(*)` })
-      .from(businesses);
+      .from(businesses)
+      .where(eq(businesses.status, 'live'));
 
     const [upcomingEventsResult] = await db
       .select({ count: sql<number>`count(*)` })
-      .from(events);
+      .from(events)
+      .where(eq(events.status, 'live'));
 
     return {
       availableRooms: Number(availableRoomsResult?.count || 0),

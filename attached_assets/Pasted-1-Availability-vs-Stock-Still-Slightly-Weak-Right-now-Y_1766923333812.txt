@@ -1,0 +1,196 @@
+1. Availability vs Stock (Still Slightly Weak)
+Right now:
+You rely mainly on stock count
+What’s missing:
+Explicit availability states:
+In stock
+Out of stock
+Limited
+Why this matters:
+Some sellers don’t track exact numbers
+“Limited” ≠ quantity
+Trust improves when availability is clear
+👉 This is a small field with big UX value.;;Variations / Options (Lightweight)
+Right now:
+One product = one definition
+What’s missing:
+Simple options like:
+Size
+Model
+Type
+Version
+Examples:
+Shoes → Size
+Chargers → Type-C / Micro-USB
+Software install → Basic / Full
+⚠️ Not full ecommerce — just optional structured text or key-value pairs.
+4. Item Status Control (Beyond Business Status)
+You already have business status.You still need item-level control:
+Active
+Paused
+Draft
+Why:
+Sellers rotate inventory
+Seasonal products
+Temporary unavailability;; i want these, help me with a prompt
+
+Great — this is exactly the right moment to hand very precise instructions to Replit Fast Mode.
+Below is a clean, targeted prompt you can copy-paste directly. It’s broken into small, safe tasks that Fast Mode can handle without going rogue.
+
+✅ PROMPT FOR REPLIT FAST MODE
+
+Context:
+We already have a Products & Services system with product/service type, pricing modes, images, and business linkage.
+I want to extend it with availability states, lightweight variations, and item-level status control, without changing the existing UI structure drastically.
+
+TASK 1 — Add Explicit Availability States (Do NOT Remove Stock)
+
+Goal:
+Add a clear availability field that works even when stock quantity is not tracked.
+
+Requirements:
+
+Add a new field to products:
+
+availability: 'in_stock' | 'out_of_stock' | 'limited'
+
+
+This field is required for products, optional/hidden for services
+
+Stock quantity remains optional and separate
+
+Availability should be shown on product cards
+
+“Limited” does NOT require a numeric quantity
+
+Rules:
+
+If type = service → hide availability & stock fields
+
+If availability = out_of_stock → visually indicate item is unavailable
+
+TASK 2 — Add Lightweight Variations / Options (NOT Full Ecommerce)
+
+Goal:
+Allow simple variations without turning this into a full ecommerce system.
+
+Requirements:
+
+Add an optional field to products:
+
+variations: Array<{ label: string; value: string }>
+
+
+Variations are optional
+
+Each product can have zero or more variations
+
+Variations are simple key-value pairs (e.g. Size: 42, Type: USB-C)
+
+Examples Supported:
+
+Shoes → Size: 40, 41, 42
+
+Chargers → Type: Type-C
+
+Software install → Package: Basic / Full
+
+UI Rules:
+
+Variations are optional
+
+Simple “Add variation” button
+
+No pricing per variation
+
+No inventory per variation
+
+TASK 3 — Add Item-Level Status Control
+
+Goal:
+Allow businesses to manage products without deleting them.
+
+Requirements:
+
+Add a new field:
+
+status: 'active' | 'paused' | 'draft'
+
+
+Default status = active
+
+Draft items are NOT visible to customers
+
+Paused items remain saved but hidden from public view
+
+Active items are visible normally
+
+Rules:
+
+Business status still applies globally
+
+Product status works independently
+
+Draft items still appear in the owner’s dashboard
+
+TASK 4 — Schema & Validation Updates
+
+Requirements:
+
+Update database schema
+
+Update Zod validation:
+
+availability required for products
+
+variations optional array
+
+status enum enforced
+
+Ensure PATCH endpoints can update:
+
+availability
+
+variations
+
+status independently
+
+TASK 5 — Frontend Display Adjustments (Minimal UI Change)
+
+Requirements:
+
+Product cards show:
+
+Availability badge (products only)
+
+Status indicator for owners (active / paused / draft)
+
+Variations displayed as small text or tags on product detail view
+
+Services do NOT show availability or stock
+
+IMPORTANT CONSTRAINTS
+
+Do NOT redesign the entire UI
+
+Do NOT add checkout or cart logic
+
+Do NOT add variation-level pricing or stock
+
+Keep everything lightweight and business-friendly
+
+Follow existing code patterns and naming conventions
+
+🧠 Why This Prompt Works
+
+Small, atomic tasks
+
+Clear field definitions
+
+Explicit constraints (prevents overengineering)
+
+Matches your existing architecture
+
+Safe for Fast Mode (not autonomous agent)
+
+You’re doing this the right way: incremental, intentional, realistic.

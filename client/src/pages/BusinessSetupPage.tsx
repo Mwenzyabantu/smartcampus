@@ -1664,14 +1664,43 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
 
             <div className="relative">
               <div className="space-y-6 py-4">
-                <div className="flex items-center justify-between">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
-                    Live Preview
-                  </p>
-                  <div className="flex gap-1">
-                    <div className="h-1.5 w-1.5 rounded-full bg-green-500"></div>
-                    <div className="h-1.5 w-1.5 rounded-full bg-muted"></div>
-                    <div className="h-1.5 w-1.5 rounded-full bg-muted"></div>
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
+                      Live Preview
+                    </p>
+                    <div className="flex gap-1">
+                      <div className="h-1.5 w-1.5 rounded-full bg-green-500"></div>
+                      <div className="h-1.5 w-1.5 rounded-full bg-muted"></div>
+                      <div className="h-1.5 w-1.5 rounded-full bg-muted"></div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 p-1 bg-muted/30 rounded-xl border border-primary/5 w-fit">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={`h-8 px-4 text-[10px] font-bold rounded-lg transition-all ${
+                        !showCustomerView 
+                          ? "bg-background shadow-sm text-foreground" 
+                          : "text-muted-foreground hover:bg-muted/50"
+                      }`}
+                      onClick={() => setShowCustomerView(false)}
+                    >
+                      Builder
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={`h-8 px-4 text-[10px] font-bold rounded-lg transition-all ${
+                        showCustomerView 
+                          ? "bg-background shadow-sm text-foreground" 
+                          : "text-muted-foreground hover:bg-muted/50"
+                      }`}
+                      onClick={() => setShowCustomerView(true)}
+                    >
+                      Customer
+                    </Button>
                   </div>
                 </div>
 
@@ -1703,37 +1732,6 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                 </div>
 
                 <Card className="overflow-hidden shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border-none ring-1 ring-black/5 bg-background transition-all duration-500">
-                  <div className="p-3 border-b bg-muted/20 flex items-center justify-between">
-                    <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
-                      Live Preview
-                    </p>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className={`h-7 px-3 text-[10px] font-bold rounded-full transition-all ${
-                          !showCustomerView 
-                            ? "bg-primary text-primary-foreground" 
-                            : "text-muted-foreground hover:bg-muted"
-                        }`}
-                        onClick={() => setShowCustomerView(false)}
-                      >
-                        Builder
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className={`h-7 px-3 text-[10px] font-bold rounded-full transition-all ${
-                          showCustomerView 
-                            ? "bg-primary text-primary-foreground" 
-                            : "text-muted-foreground hover:bg-muted"
-                        }`}
-                        onClick={() => setShowCustomerView(true)}
-                      >
-                        Customer
-                      </Button>
-                    </div>
-                  </div>
                   {showCustomerView && (
                     <div className="px-6 pt-6 pb-2 animate-in fade-in slide-in-from-top-2 duration-300">
                       <div className="flex items-center gap-4">

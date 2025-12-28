@@ -473,8 +473,8 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                       updateField("products", newProducts);
                     }}
                   >
-                    <Trash2 className="h-4 w-4 mr-1" />
-                    Delete
+                    <Trash2 className="h-4 w-4 ml-1 order-last" />
+                    Remove
                   </Button>
 
                   <div className="grid gap-3">

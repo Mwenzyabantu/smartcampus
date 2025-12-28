@@ -1743,7 +1743,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                               </div>
                             )}
                           </div>
-                          <div className="px-3 py-1.5 bg-muted/50 rounded-full text-[9px] font-bold uppercase tracking-wider text-[#169e49]">
+                          <div className="px-3 py-1.5 bg-muted/50 rounded-full text-[9px] font-bold uppercase tracking-wider text-[#67d450]">
                             Updated just now
                           </div>
                         </div>

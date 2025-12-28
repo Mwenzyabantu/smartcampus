@@ -567,3 +567,40 @@
   scrollbar-color: hsl(var(--muted-foreground) / 0.5) hsl(var(--muted));
   scrollbar-width: thin;
 }
+
+/* Phone Input Overrides */
+.phone-input-container .PhoneInput {
+  display: flex;
+  align-items: center;
+}
+
+.phone-input-container .PhoneInputInput {
+  background: transparent;
+  border: none;
+  outline: none;
+  flex: 1;
+  padding: 0 10px;
+  height: 100%;
+  color: hsl(var(--foreground));
+}
+
+.phone-input-container .PhoneInputCountry {
+  display: flex;
+  align-items: center;
+  margin-right: 8px;
+}
+
+.phone-input-container .PhoneInputCountrySelect {
+  cursor: pointer;
+}
+
+.phone-input-container .PhoneInputCountryIcon {
+  width: 28px;
+  height: auto;
+  border-radius: 4px;
+}
+
+.phone-input-container .PhoneInputCountrySelectArrow {
+  margin-left: 4px;
+  opacity: 0.5;
+}

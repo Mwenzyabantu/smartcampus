@@ -1905,6 +1905,16 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                                 <MapPin className="h-4 w-4" />
                               </div>
                             )}
+                            {formData.whatsapp && (
+                              <div className="h-8 w-8 rounded-lg bg-green-500/10 flex items-center justify-center text-green-600">
+                                <MessageCircle className="h-4 w-4" />
+                              </div>
+                            )}
+                            {formData.phone && (
+                              <div className="h-8 w-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-600">
+                                <Phone className="h-4 w-4" />
+                              </div>
+                            )}
                           </div>
                           <div className="px-3 py-1.5 bg-muted/50 rounded-full text-[9px] font-bold uppercase tracking-wider text-[#67d450]">
                             Updated just now

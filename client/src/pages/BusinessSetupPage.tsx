@@ -143,6 +143,16 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
     );
   }, [hoursConfig]);
 
+  const PRODUCT_CATEGORIES: Record<string, string[]> = {
+    "Food & Dining": ["Fast Food", "Cakes & Bakery", "Beverages", "Groceries", "Snacks"],
+    "Fashion & Style": ["Men's Wear", "Women's Wear", "Footwear", "Accessories", "Tailoring"],
+    "Electronics & Tech": ["Mobile Accessories", "Repairs", "Software Services", "Gadgets"],
+    "Academic & Stationaries": ["Printing & Photocopying", "Books & Stationary", "Assignment Help", "Research Services"],
+    "Health & Beauty": ["Hair Styling", "Skincare", "Makeup", "Pharmacy"],
+    "Logistics & Services": ["Delivery", "Photography", "Event Planning", "Laundry"],
+    "Other": ["General"]
+  };
+
   const renderStep = () => {
     switch (step) {
       case 1:
@@ -533,16 +543,58 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                         </div>
                         <input
                           className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                          placeholder="Category"
-                          value={p.category}
+                          placeholder="Subcategory (optional)"
+                          value={p.subcategory || ""}
                           onChange={(e) => {
                             const newProducts = [...formData.products];
-                            newProducts[i].category = e.target.value;
+                            newProducts[i].subcategory = e.target.value;
                             updateField("products", newProducts);
                           }}
                         />
                       </div>
                     )}
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
+                          Category
+                        </label>
+                        <select
+                          className="h-10 w-full px-3 bg-background border rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"
+                          value={p.category || ""}
+                          onChange={(e) => {
+                            const newProducts = [...formData.products];
+                            newProducts[i].category = e.target.value;
+                            newProducts[i].subcategory = ""; // Reset subcategory when category changes
+                            updateField("products", newProducts);
+                          }}
+                        >
+                          <option value="" disabled>Select Category</option>
+                          {Object.keys(PRODUCT_CATEGORIES).map(cat => (
+                            <option key={cat} value={cat}>{cat}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
+                          Subcategory
+                        </label>
+                        <select
+                          className="h-10 w-full px-3 bg-background border rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none"
+                          value={p.subcategory || ""}
+                          disabled={!p.category}
+                          onChange={(e) => {
+                            const newProducts = [...formData.products];
+                            newProducts[i].subcategory = e.target.value;
+                            updateField("products", newProducts);
+                          }}
+                        >
+                          <option value="">Select Subcategory</option>
+                          {p.category && PRODUCT_CATEGORIES[p.category]?.map(sub => (
+                            <option key={sub} value={sub}>{sub}</option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
                     {(p.pricing_mode === 'free' || p.pricing_mode === 'negotiable') && (
                       <input
                         className="h-10 w-full bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"

@@ -2045,6 +2045,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                               alt={product.name}
                               loading="eager"
                             />
+                            {!product.images || product.images.length === 0 && (
                               <div className="flex flex-col items-center gap-2 text-muted-foreground/20">
                                 <ImageIcon className="h-16 w-16" />
                                 <span className="text-[10px] font-bold uppercase tracking-tighter">

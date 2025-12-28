@@ -1718,12 +1718,30 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
 
                         <div className="pt-6 border-t flex items-center justify-between">
                           <div className="flex gap-2">
-                            <div className="h-8 w-8 rounded-lg bg-green-500/10 flex items-center justify-center text-green-600">
+                            <div className="h-8 w-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-600">
                               <Store className="h-4 w-4" />
                             </div>
-                            <div className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center text-muted-foreground/40">
-                              <MapPin className="h-4 w-4" />
-                            </div>
+                            {formData.latitude && formData.longitude ? (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-8 px-2 text-[9px] font-bold rounded-lg border-green-600/20 text-green-600 hover:bg-green-600/5 flex items-center gap-1"
+                                onClick={() => {
+                                  localStorage.setItem('businessPinCoords', JSON.stringify({
+                                    lat: parseFloat(formData.latitude),
+                                    lng: parseFloat(formData.longitude)
+                                  }));
+                                  onViewMap?.();
+                                }}
+                              >
+                                <MapPin className="h-3 w-3" />
+                                See on Map
+                              </Button>
+                            ) : (
+                              <div className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center text-muted-foreground/40">
+                                <MapPin className="h-4 w-4" />
+                              </div>
+                            )}
                           </div>
                           <div className="px-3 py-1.5 bg-muted/50 rounded-full text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60">
                             Updated just now

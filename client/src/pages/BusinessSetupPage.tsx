@@ -1738,7 +1738,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                                 See on Map
                               </Button>
                             ) : (
-                              <div className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center text-muted-foreground/40">
+                              <div className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center text-[#12532c]">
                                 <MapPin className="h-4 w-4" />
                               </div>
                             )}

@@ -1725,7 +1725,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className="h-8 px-2 text-[9px] font-bold rounded-lg border-green-600/20 text-green-600 hover:bg-green-600/5 flex items-center gap-1"
+                                className="h-8 px-2 text-[9px] font-bold rounded-lg border-[#67d450] text-[#67d450] hover:bg-[#67d450]/5 flex items-center gap-1"
                                 onClick={() => {
                                   localStorage.setItem('businessPinCoords', JSON.stringify({
                                     lat: parseFloat(formData.latitude),
@@ -1910,7 +1910,7 @@ function NavigationButtons({
           }
         }}
         disabled={isSubmitting}
-        className="h-10 px-6 sm:px-8 rounded-full font-medium text-xs border-green-600/20 text-green-600 hover:bg-green-600/5 transition-all active:scale-95 flex items-center gap-2"
+        className="h-10 px-6 sm:px-8 rounded-full font-medium text-xs border-[#67d450] text-[#67d450] hover:bg-[#67d450]/5 transition-all active:scale-95 flex items-center gap-2"
       >
         {step === 4 ? (isSubmitting ? "Saving..." : "Finish") : "Next"}
         {step < 4 && <ArrowRight className="h-4 w-4" />}

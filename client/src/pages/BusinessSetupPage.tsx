@@ -1783,7 +1783,7 @@ export default function BusinessSetupPage({ onBack, onViewMap, onNavigateToBusin
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between gap-2">
                               <h2 className="text-xl font-bold truncate leading-tight">{formData.name || "Business Name"}</h2>
-                              <div className="flex items-center gap-2 shrink-0">
+                              <div className="flex flex-col items-end gap-2 shrink-0">
                                 <Badge variant="outline" className={`text-[9px] h-4 ${
                                   isCurrentlyOpen 
                                     ? "border-green-600/20 text-green-600 bg-green-600/5" 
@@ -1799,7 +1799,7 @@ export default function BusinessSetupPage({ onBack, onViewMap, onNavigateToBusin
                                   data-testid="button-see-business-page"
                                 >
                                   <Store className="h-3 w-3" />
-                                  View Page
+                                  See My Page
                                 </Button>
                               </div>
                             </div>

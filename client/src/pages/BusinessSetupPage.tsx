@@ -659,24 +659,24 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                         </div>
                       )}
                     </div>
-                      <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
-                          Availability
-                        </label>
-                        <select
-                          value={p.availability_status || 'in_stock'}
-                          onChange={(e) => {
-                            const newProducts = [...formData.products];
-                            newProducts[i].availability_status = e.target.value as any;
-                            updateField("products", newProducts);
-                          }}
-                          className="h-10 w-full px-3 bg-background border rounded-lg text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
-                        >
-                          <option value="in_stock">In Stock</option>
-                          <option value="limited">Limited Stock</option>
-                          <option value="out_of_stock">Out of Stock</option>
-                        </select>
-                      </div>
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
+                        Availability
+                      </label>
+                      <select
+                        value={p.availability_status || 'in_stock'}
+                        onChange={(e) => {
+                          const newProducts = [...formData.products];
+                          newProducts[i].availability_status = e.target.value as any;
+                          updateField("products", newProducts);
+                        }}
+                        className="h-10 w-full px-3 bg-background border rounded-lg text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
+                      >
+                        <option value="in_stock">In Stock</option>
+                        <option value="limited">Limited Stock</option>
+                        <option value="out_of_stock">Out of Stock</option>
+                      </select>
+                    </div>
                       <div className="space-y-2">
                         <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
                           Badges

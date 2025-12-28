@@ -1783,13 +1783,25 @@ export default function BusinessSetupPage({ onBack, onViewMap, onNavigateToBusin
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between gap-2">
                               <h2 className="text-xl font-bold truncate leading-tight">{formData.name || "Business Name"}</h2>
-                              <Badge variant="outline" className={`text-[9px] h-4 shrink-0 ${
-                                isCurrentlyOpen 
-                                  ? "border-green-600/20 text-green-600 bg-green-600/5" 
-                                  : "border-red-600/20 text-red-600 bg-red-600/5"
-                              }`}>
-                                {isCurrentlyOpen ? "Open Now" : "Closed"}
-                              </Badge>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <Badge variant="outline" className={`text-[9px] h-4 ${
+                                  isCurrentlyOpen 
+                                    ? "border-green-600/20 text-green-600 bg-green-600/5" 
+                                    : "border-red-600/20 text-red-600 bg-red-600/5"
+                                }`}>
+                                  {isCurrentlyOpen ? "Open Now" : "Closed"}
+                                </Badge>
+                                <Button
+                                  variant="default"
+                                  size="sm"
+                                  className="h-6 px-2.5 text-[9px] font-bold rounded-md bg-[#67d450] hover:bg-[#5bb844] text-white flex items-center gap-1.5 whitespace-nowrap"
+                                  onClick={() => onNavigateToBusiness?.()}
+                                  data-testid="button-see-business-page"
+                                >
+                                  <Store className="h-3 w-3" />
+                                  View Page
+                                </Button>
+                              </div>
                             </div>
                             <div className="flex items-center gap-2 mt-1">
                               <MapPin className="h-3 w-3 text-muted-foreground" />
@@ -1932,16 +1944,6 @@ export default function BusinessSetupPage({ onBack, onViewMap, onNavigateToBusin
 
                         <div className="pt-6 border-t flex items-center justify-between flex-wrap gap-3">
                           <div className="flex gap-2">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-8 px-3 text-[9px] font-bold rounded-lg border-[#67d450] text-[#67d450] hover:bg-[#67d450]/5 flex items-center gap-1"
-                              onClick={() => onNavigateToBusiness?.()}
-                              data-testid="button-see-business-page"
-                            >
-                              <Store className="h-3 w-3" />
-                              See on Business Page
-                            </Button>
                             {formData.latitude && formData.longitude ? (
                               <Button
                                 variant="outline"

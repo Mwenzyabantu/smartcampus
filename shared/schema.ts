@@ -74,6 +74,8 @@ export const businesses = pgTable("businesses", {
   isVerified: boolean("is_verified").default(false),
   isVisible: boolean("is_visible").default(true),
   lastUpdated: timestamp("last_updated").defaultNow(),
+  manualStatus: boolean("manual_status"),
+  manualStatusExpiry: timestamp("manual_status_expiry"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

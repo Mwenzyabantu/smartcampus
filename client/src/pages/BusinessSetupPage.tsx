@@ -1253,20 +1253,26 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                     defaultCountry="ZM"
                     value={formData.whatsapp}
                     onChange={(val) => {
-                      // Prevent deleting the country code completely if it's there
-                      if (formData.whatsapp && val && val.length < formData.whatsapp.length && !val.includes('+')) {
+                      if (!val) {
+                        updateField("whatsapp", "");
+                        return;
+                      }
+
+                      // Prevent deleting the country code if it was already there
+                      if (formData.whatsapp && val.length < formData.whatsapp.length && !val.includes('+')) {
                          return;
                       }
                       
-                      const digits = (val || "").replace(/\D/g, "");
+                      const digits = val.replace(/\D/g, "");
                       // Zambia (+260) + 9 digits = 12 total digits. 
-                      // Strictly enforce 12 digits total for ZM.
-                      if (val && val.startsWith('+260') && digits.length > 12) {
+                      // Strictly enforce 12 digits total.
+                      if (digits.length > 12) {
                         return;
                       }
                       
-                      updateField("whatsapp", val || "");
+                      updateField("whatsapp", val);
                     }}
+                    maxLength={16}
                     className="h-12 w-full bg-background border rounded-lg px-4 focus-within:ring-2 focus-within:ring-primary/20 transition-all font-medium"
                     placeholder="Enter WhatsApp number"
                   />
@@ -1279,17 +1285,23 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                     defaultCountry="ZM"
                     value={formData.phone}
                     onChange={(val) => {
-                      if (formData.phone && val && val.length < formData.phone.length && !val.includes('+')) {
+                      if (!val) {
+                        updateField("phone", "");
+                        return;
+                      }
+
+                      if (formData.phone && val.length < formData.phone.length && !val.includes('+')) {
                          return;
                       }
                       
-                      const digits = (val || "").replace(/\D/g, "");
-                      if (val && val.startsWith('+260') && digits.length > 12) {
+                      const digits = val.replace(/\D/g, "");
+                      if (digits.length > 12) {
                         return;
                       }
                       
-                      updateField("phone", val || "");
+                      updateField("phone", val);
                     }}
+                    maxLength={16}
                     className="h-12 w-full bg-background border rounded-lg px-4 focus-within:ring-2 focus-within:ring-primary/20 transition-all font-medium"
                     placeholder="Enter phone number"
                   />

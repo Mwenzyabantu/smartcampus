@@ -1453,7 +1453,37 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
     }
   };
 
+  const isStepValid = () => {
+    if (step === 1) return formData.name.trim() !== "";
+    if (step === 2) return formData.description.trim() !== "";
+    if (step === 3) return formData.products.length > 0;
+    if (step === 4) {
+      const isValid = (num: string) => {
+        if (!num) return false;
+        const digits = num.replace(/\D/g, "");
+        // Zambia (+260) + 9 digits = 12 total digits
+        if (num.startsWith("+260")) return digits.length === 12;
+        // US (+1) + 9 digits = 10 total digits
+        if (num.startsWith("+1")) return digits.length === 10;
+        // UK (+44) + 9 digits = 11 total digits
+        if (num.startsWith("+44")) return digits.length === 11;
+        // Default fallback: assume country code is 1-3 digits, so 10-12 digits total
+        return digits.length >= 10 && digits.length <= 15;
+      };
+      return isValid(formData.whatsapp) && isValid(formData.phone) && formData.location.trim() !== "";
+    }
+    return true;
+  };
+
   const handleSubmit = async () => {
+    if (!isStepValid()) {
+      toast({
+        title: "Validation Error",
+        description: step === 4 ? "Please ensure phone numbers have 9 digits after the country code." : "Please fill in all required fields.",
+        variant: "destructive",
+      });
+      return;
+    }
     setIsSubmitting(true);
     try {
       // Basic validation
@@ -1580,6 +1610,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                   setStep={setStep}
                   isSubmitting={isSubmitting}
                   handleSubmit={handleSubmit}
+                  isStepValid={isStepValid}
                 />
               </div>
               <div className="h-[20vh] hidden lg:block" aria-hidden="true" />
@@ -1943,6 +1974,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                     setStep={setStep}
                     isSubmitting={isSubmitting}
                     handleSubmit={handleSubmit}
+                    isStepValid={isStepValid}
                   />
                 </div>
                 <div className="lg:hidden h-40 mt-[-27px] mb-[-27px]" aria-hidden="true" />
@@ -1960,11 +1992,13 @@ function NavigationButtons({
   setStep,
   isSubmitting,
   handleSubmit,
+  isStepValid,
 }: {
   step: number;
   setStep: (val: number | ((prev: number) => number)) => void;
   isSubmitting: boolean;
   handleSubmit: () => void;
+  isStepValid: () => boolean;
 }) {
   return (
     <div className="flex items-center justify-center gap-6 sm:gap-12 mt-8 lg:mt-12 w-full">
@@ -1988,8 +2022,8 @@ function NavigationButtons({
             handleSubmit();
           }
         }}
-        disabled={isSubmitting}
-        className="h-10 px-6 sm:px-8 rounded-full font-medium text-xs border-[#67d450] text-[#67d450] hover:bg-[#67d450]/5 transition-all active:scale-95 flex items-center gap-2"
+        disabled={isSubmitting || !isStepValid()}
+        className="h-10 px-6 sm:px-8 rounded-full font-medium text-xs border-[#67d450] text-[#67d450] hover:bg-[#67d450]/5 transition-all active:scale-95 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {step === 4 ? (isSubmitting ? "Saving..." : "Finish") : "Next"}
         {step < 4 && <ArrowRight className="h-4 w-4" />}

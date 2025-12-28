@@ -106,7 +106,7 @@ function ProductImageSlideshow({ images, name }: { images: string[]; name: strin
     >
       <img
         src={images[currentIndex]}
-        className="w-full h-full object-cover transition-opacity duration-500"
+        className="w-full h-full object-cover transition-opacity duration-500 [image-rendering:auto]"
         alt={`${name} - Image ${currentIndex + 1}`}
       />
       
@@ -231,7 +231,7 @@ function ProductCardImageMiniSlideshow({ images, name, price }: { images: string
     <div className="w-full h-full relative overflow-hidden rounded-lg group">
       <img
         src={images[currentIndex]}
-        className="w-full h-full object-cover transition-opacity duration-500 group-hover:scale-105 transition-transform duration-500"
+        className="w-full h-full object-cover transition-opacity duration-500 group-hover:scale-105 transition-transform duration-500 [image-rendering:auto]"
         alt="Product Preview"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-2">

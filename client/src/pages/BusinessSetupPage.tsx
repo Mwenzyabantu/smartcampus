@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
 import {
+  ChevronLeft,
+  ChevronRight,
   Download,
   Pause,
   Play,
@@ -49,13 +51,19 @@ function ProductImageSlideshow({ images, name }: { images: string[]; name: strin
 
   const [showMagnified, setShowMagnified] = useState(false);
 
-  const nextImage = () => {
+  const prevImage = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
+  };
+
+  const nextImage = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
     setCurrentIndex((prev) => (prev + 1) % images.length);
   };
 
   useEffect(() => {
     if (!isPaused && images.length > 1 && !showMagnified) {
-      timerRef.current = setInterval(nextImage, 3000);
+      timerRef.current = setInterval(() => nextImage(), 3000);
     }
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
@@ -142,6 +150,27 @@ function ProductImageSlideshow({ images, name }: { images: string[]; name: strin
               className="w-full h-full object-contain"
               alt={`${name} - Magnified ${currentIndex + 1}`}
             />
+            
+            {images.length > 1 && (
+              <>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 h-10 w-10 bg-white/10 hover:bg-white/20 text-white rounded-full backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300"
+                  onClick={prevImage}
+                >
+                  <ChevronLeft className="h-6 w-6" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 h-10 w-10 bg-white/10 hover:bg-white/20 text-white rounded-full backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300"
+                  onClick={nextImage}
+                >
+                  <ChevronRight className="h-6 w-6" />
+                </Button>
+              </>
+            )}
             
             <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
               <Button

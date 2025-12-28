@@ -522,7 +522,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
               </div>
               <div className="space-y-4">
                 <div
-                  className="flex items-center justify-between cursor-pointer group/hours hover:bg-muted/30 p-2 -m-2 rounded-xl transition-colors"
+                  className="flex items-center justify-between cursor-pointer group/hours bg-muted/20 hover:bg-muted/40 p-3 rounded-xl transition-all border border-muted/30 hover:border-muted-foreground/20"
                   onClick={() => setShowHours(!showHours)}
                 >
                   <label className="text-sm font-semibold cursor-pointer">

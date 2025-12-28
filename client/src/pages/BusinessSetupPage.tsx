@@ -113,7 +113,6 @@ function ProductImageSlideshow({ images, name }: { images: string[]; name: strin
         src={images[currentIndex]}
         className="w-full h-full object-cover transition-opacity duration-500 [image-rendering:auto]"
         alt={`${name} - Image ${currentIndex + 1}`}
-        loading="eager"
       />
       
       {isPaused && (
@@ -263,7 +262,6 @@ function ProductCardImageMiniSlideshow({ images, name, price }: { images: string
         src={images[currentIndex]}
         className="w-full h-full object-cover transition-opacity duration-500 group-hover:scale-105 transition-transform duration-500 [image-rendering:auto]"
         alt="Product Preview"
-        loading="eager"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-2">
         <p className="text-[10px] font-bold text-white truncate leading-tight">
@@ -1735,9 +1733,9 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                   {showCustomerView && (
                     <div className="px-6 pt-6 pb-2 animate-in fade-in slide-in-from-top-2 duration-300">
                       <div className="flex items-center gap-4">
-                        <div className="h-14 w-14 rounded-2xl bg-muted border border-primary/5 overflow-hidden shrink-0 shadow-sm relative">
+                        <div className="h-14 w-14 rounded-2xl bg-muted border border-primary/5 overflow-hidden shrink-0 shadow-sm">
                           {formData.logo ? (
-                            <img src={formData.logo} className="h-full w-full object-cover [image-rendering:auto]" alt="Logo" loading="eager" />
+                            <img src={formData.logo} className="h-full w-full object-cover" alt="Logo" />
                           ) : (
                             <div className="h-full w-full flex items-center justify-center text-muted-foreground/30 uppercase text-[8px] font-bold">Logo</div>
                           )}
@@ -1760,13 +1758,12 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                   )}
                   {previewCardType === 'business' ? (
                     <>
-                      <div className="relative aspect-video bg-muted/30 flex items-center justify-center group overflow-hidden border border-primary/5">
+                      <div className="relative aspect-video bg-muted/30 flex items-center justify-center group overflow-hidden">
                         {formData.coverImage ? (
                           <img
                             src={formData.coverImage}
-                            className="w-full h-full object-cover [image-rendering:auto]"
+                            className="w-full h-full object-cover"
                             alt="Cover"
-                            loading="eager"
                           />
                         ) : (
                           <div className="flex flex-col items-center gap-2 text-muted-foreground/20">
@@ -1777,12 +1774,11 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                           </div>
                         )}
                         {formData.logo && (
-                          <div className="absolute bottom-4 left-4 h-16 w-16 rounded-xl border-4 border-background bg-background shadow-xl overflow-hidden relative">
+                          <div className="absolute bottom-4 left-4 h-16 w-16 rounded-xl border-4 border-background bg-background shadow-xl overflow-hidden">
                             <img
                               src={formData.logo}
-                              className="w-full h-full object-cover [image-rendering:auto]"
+                              className="w-full h-full object-cover"
                               alt="Logo"
-                              loading="eager"
                             />
                           </div>
                         )}

@@ -273,14 +273,24 @@ function CountryCodeSelector({
     <div className="relative">
       <Button
         variant="outline"
-        className="h-12 w-16 p-0 bg-muted rounded-lg flex items-center justify-center shrink-0 border-none hover:bg-muted/80 transition-all overflow-hidden"
+        className="h-12 w-16 p-1 bg-muted rounded-lg flex items-center justify-center shrink-0 border-none hover:bg-muted/80 transition-all overflow-hidden"
         onClick={() => setOpen(!open)}
       >
-        {typeof selectedCountry.flag === 'string' ? (
-          <span className="text-xl">{selectedCountry.flag}</span>
-        ) : (
-          <img src={selectedCountry.flag} className="w-full h-full object-cover" alt={selectedCountry.name} />
-        )}
+        <div className="w-full h-full rounded overflow-hidden flex items-center justify-center bg-background/50">
+          {typeof selectedCountry.flag === 'string' ? (
+            <span className="text-xl">{selectedCountry.flag}</span>
+          ) : (
+            <img 
+              src={selectedCountry.flag} 
+              className="w-full h-full object-cover" 
+              alt={selectedCountry.name} 
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+                e.currentTarget.parentElement!.innerHTML = '<span class="text-[10px] font-bold">' + selectedCountry.name.slice(0, 2).toUpperCase() + '</span>';
+              }}
+            />
+          )}
+        </div>
       </Button>
 
       {open && (
@@ -322,7 +332,15 @@ function CountryCodeSelector({
                     {typeof c.flag === 'string' ? (
                       <span className="text-sm">{c.flag}</span>
                     ) : (
-                      <img src={c.flag} className="w-full h-full object-cover" alt={c.name} />
+                      <img 
+                        src={c.flag} 
+                        className="w-full h-full object-cover" 
+                        alt={c.name}
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                          e.currentTarget.parentElement!.innerHTML = '<span class="text-[8px] font-bold">' + c.name.slice(0, 2).toUpperCase() + '</span>';
+                        }}
+                      />
                     )}
                   </div>
                   <div className="flex flex-col">

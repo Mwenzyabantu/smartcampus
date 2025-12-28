@@ -21,7 +21,7 @@ import fs from "fs";
 
 const upload = multer({ 
   dest: 'uploads/',
-  limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit
+  limits: { fileSize: 15 * 1024 * 1024 } // Increased to 15MB limit
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {

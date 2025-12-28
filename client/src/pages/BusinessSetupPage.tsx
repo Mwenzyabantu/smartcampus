@@ -186,11 +186,19 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                             if (res.ok) {
                               const { url } = await res.json();
                               updateField("logo", url);
+                            } else {
+                              const errorData = await res.json();
+                              toast({
+                                title: "Upload failed",
+                                description: errorData.message || "Could not upload logo",
+                                variant: "destructive",
+                              });
                             }
                           } catch (err) {
                             console.error("Upload error:", err);
                           }
                         }
+                        e.target.value = '';
                       }}
                     />
                     <Button
@@ -235,11 +243,19 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                             if (res.ok) {
                               const { url } = await res.json();
                               updateField("coverImage", url);
+                            } else {
+                              const errorData = await res.json();
+                              toast({
+                                title: "Upload failed",
+                                description: errorData.message || "Could not upload cover image",
+                                variant: "destructive",
+                              });
                             }
                           } catch (err) {
                             console.error("Upload error:", err);
                           }
                         }
+                        e.target.value = '';
                       }}
                     />
                     <Button
@@ -576,13 +592,29 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                               });
                               if (res.ok) {
                                 const { url } = await res.json();
-                                newProducts[i].images.push(url);
+                                if (!newProducts[i].images.includes(url)) {
+                                  newProducts[i].images.push(url);
+                                }
+                              } else {
+                                const errorData = await res.json();
+                                toast({
+                                  title: "Upload failed",
+                                  description: errorData.message || "Could not upload image",
+                                  variant: "destructive",
+                                });
                               }
                             } catch (err) {
                               console.error("Upload error:", err);
+                              toast({
+                                title: "Upload error",
+                                description: "A network error occurred during upload",
+                                variant: "destructive",
+                              });
                             }
                           }
                           updateField("products", newProducts);
+                          // Reset input so the same file can be selected again if deleted
+                          e.target.value = '';
                         }}
                       />
                       <Button

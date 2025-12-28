@@ -23,10 +23,11 @@ import AdminPage from "@/pages/AdminPage";
 import MyBusinessPage from "@/pages/MyBusinessPage";
 import MyEventsPage from "@/pages/MyEventsPage";
 import BusinessSetupPage from "@/pages/BusinessSetupPage";
+import BusinessPage from "@/pages/BusinessPage";
 
 function Router() {
   const { user, isAuthenticated } = useAuth();
-  const [currentPage, setCurrentPage] = useState<'dashboard' | 'map' | 'rooms' | 'businesses' | 'events' | 'profile' | 'admin' | 'my-business' | 'my-events' | 'settings' | 'notifications' | 'business-setup'>('dashboard');
+  const [currentPage, setCurrentPage] = useState<'dashboard' | 'map' | 'rooms' | 'businesses' | 'events' | 'profile' | 'admin' | 'my-business' | 'my-events' | 'settings' | 'notifications' | 'business-setup' | 'business'>('dashboard');
   const { authModalOpen, setAuthModalOpen } = useAuthModal();
   const { toast } = useToast();
 
@@ -81,7 +82,9 @@ function Router() {
       case 'my-business':
         return <MyBusinessPage onNavigateToProfile={() => setCurrentPage('profile')} onNavigateToSetup={() => setCurrentPage('business-setup')} />;
       case 'business-setup':
-        return <BusinessSetupPage onBack={() => setCurrentPage('my-business')} onViewMap={() => setCurrentPage('map')} />;
+        return <BusinessSetupPage onBack={() => setCurrentPage('my-business')} onViewMap={() => setCurrentPage('map')} onNavigateToBusiness={() => setCurrentPage('business')} />;
+      case 'business':
+        return <BusinessPage onBack={() => setCurrentPage('my-business')} />;
       case 'my-events':
         return <MyEventsPage />;
       case 'settings':

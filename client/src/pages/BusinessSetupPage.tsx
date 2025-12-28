@@ -288,7 +288,7 @@ function ProductCardImageMiniSlideshow({ images, name, price }: { images: string
   );
 }
 
-export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () => void; onViewMap?: () => void }) {
+export default function BusinessSetupPage({ onBack, onViewMap, onNavigateToBusiness }: { onBack: () => void; onViewMap?: () => void; onNavigateToBusiness?: () => void }) {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -1561,7 +1561,12 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
         queryClient.invalidateQueries({ queryKey: ["/api/my-business"] })
       ]);
       
-      setLocation("/profile"); // Redirect to profile where "My Business" is
+      // Navigate to the business page
+      if (onNavigateToBusiness) {
+        onNavigateToBusiness();
+      } else {
+        setLocation("/profile");
+      }
     } catch (error: any) {
       toast({
         title: "Publication failed",

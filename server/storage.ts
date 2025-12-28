@@ -221,38 +221,21 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getLiveBusinesses(): Promise<Business[]> {
-    const allLive = await db.select().from(businesses).where(eq(businesses.status, 'live')).orderBy(asc(businesses.name));
-    return allLive.map(b => this.applyStatusLogic(b));
-  }
-
-  private applyStatusLogic(business: Business): Business {
-    const now = new Date();
-    
-    // Check for manual override
-    if (business.manualStatus !== null && business.manualStatusExpiry) {
-      if (now < new Date(business.manualStatusExpiry)) {
-        return { ...business, isOpen: business.manualStatus };
-      }
-    }
-
-    // Default to hours logic (already handled by isOpen in DB for now, 
-    // but in a real app we'd calculate from hours field)
-    return business;
+    return await db.select().from(businesses).where(eq(businesses.status, 'live')).orderBy(asc(businesses.name));
   }
 
   async getBusinessById(id: string): Promise<Business | null> {
     const result = await db.select().from(businesses).where(eq(businesses.id, id)).limit(1);
-    return result[0] ? this.applyStatusLogic(result[0] as Business) : null;
+    return result[0] || null;
   }
 
   async getBusinessByUserId(userId: string): Promise<Business | null> {
     const result = await db.select().from(businesses).where(eq(businesses.userId, userId)).limit(1);
-    return result[0] ? this.applyStatusLogic(result[0] as Business) : null;
+    return result[0] || null;
   }
 
   async getBusinessesByUserId(userId: string): Promise<Business[]> {
-    const results = await db.select().from(businesses).where(eq(businesses.userId, userId)).orderBy(asc(businesses.name));
-    return results.map(b => this.applyStatusLogic(b as Business));
+    return await db.select().from(businesses).where(eq(businesses.userId, userId)).orderBy(asc(businesses.name));
   }
 
   async createBusiness(business: InsertBusiness): Promise<Business> {

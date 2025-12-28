@@ -629,44 +629,19 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
               </div>
               <div className="flex items-center justify-between p-3 px-4 bg-muted/30 rounded-lg border border-muted/20">
                 <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
-                    <p className="text-xs font-bold">Manual Override</p>
-                    {formData.manualStatus !== undefined && formData.manualStatus !== null && (
-                      <Badge variant="outline" className="h-4 text-[8px] bg-primary/5 border-primary/20">Active until midnight</Badge>
-                    )}
-                  </div>
+                  <p className="text-xs font-bold">Currently Open</p>
                   <p className="text-[10px] text-muted-foreground">
-                    Overrides hours until tomorrow
+                    Toggle status
                   </p>
                 </div>
-                <div className="flex gap-2">
-                  <Button
-                    variant={formData.manualStatus === true ? "default" : "outline"}
-                    size="sm"
-                    className="h-7 px-3 text-[10px] font-bold uppercase tracking-wider"
-                    onClick={() => {
-                      const expiry = new Date();
-                      expiry.setHours(23, 59, 59, 999);
-                      updateField("manualStatus", formData.manualStatus === true ? null : true);
-                      updateField("manualStatusExpiry", formData.manualStatus === true ? null : expiry.toISOString());
-                    }}
-                  >
-                    Open
-                  </Button>
-                  <Button
-                    variant={formData.manualStatus === false ? "destructive" : "outline"}
-                    size="sm"
-                    className="h-7 px-3 text-[10px] font-bold uppercase tracking-wider"
-                    onClick={() => {
-                      const expiry = new Date();
-                      expiry.setHours(23, 59, 59, 999);
-                      updateField("manualStatus", formData.manualStatus === false ? null : false);
-                      updateField("manualStatusExpiry", formData.manualStatus === false ? null : expiry.toISOString());
-                    }}
-                  >
-                    Closed
-                  </Button>
-                </div>
+                <Button
+                  variant={formData.isOpen ? "default" : "outline"}
+                  size="sm"
+                  className="h-7 px-3 text-[10px] font-bold uppercase tracking-wider"
+                  onClick={() => updateField("isOpen", !formData.isOpen)}
+                >
+                  {formData.isOpen ? "Close Shop" : "Open Shop"}
+                </Button>
               </div>
             </div>
           </div>

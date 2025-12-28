@@ -73,8 +73,6 @@ export const businesses = pgTable("businesses", {
   longitude: decimal("longitude", { precision: 10, scale: 7 }),
   isVerified: boolean("is_verified").default(false),
   isVisible: boolean("is_visible").default(true),
-  manualStatus: boolean("manual_status"), // null = auto, true = open, false = closed
-  manualStatusExpiry: timestamp("manual_status_expiry"),
   lastUpdated: timestamp("last_updated").defaultNow(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

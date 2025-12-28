@@ -674,300 +674,6 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                     Remove
                   </Button>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                      <label className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">Status</label>
-                      <select
-                        className="h-10 w-full bg-background border rounded-lg px-3 text-sm outline-none focus:ring-2 focus:ring-primary/20"
-                        value={p.status || 'active'}
-                        onChange={(e) => {
-                          const newProducts = [...formData.products];
-                          newProducts[i] = { ...p, status: e.target.value };
-                          updateField("products", newProducts);
-                        }}
-                      >
-                        <option value="active">Active</option>
-                        <option value="paused">Paused</option>
-                        <option value="draft">Draft</option>
-                      </select>
-                    </div>
-                    {p.type === "product" && (
-                      <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">Availability</label>
-                        <select
-                          className="h-10 w-full bg-background border rounded-lg px-3 text-sm outline-none focus:ring-2 focus:ring-primary/20"
-                          value={p.availability || 'in_stock'}
-                          onChange={(e) => {
-                            const newProducts = [...formData.products];
-                            newProducts[i] = { ...p, availability: e.target.value };
-                            updateField("products", newProducts);
-                          }}
-                        >
-                          <option value="in_stock">In Stock</option>
-                          <option value="out_of_stock">Out of Stock</option>
-                          <option value="limited">Limited</option>
-                        </select>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <div 
-                      className="flex items-center justify-between cursor-pointer p-3 bg-muted/30 rounded-xl hover:bg-muted/50 transition-colors border border-primary/5"
-                      onClick={() => {
-                        const newProducts = [...formData.products];
-                        newProducts[i] = { ...p, showVariations: !p.showVariations };
-                        updateField("products", newProducts);
-                      }}
-                    >
-                      <div className="flex items-center gap-2">
-                        <Settings className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-xs font-bold uppercase tracking-wider">Variations & Options</span>
-                        {p.variations?.length > 0 && (
-                          <Badge variant="secondary" className="h-4 text-[9px] px-1 bg-primary/10 text-primary border-none">
-                            {p.variations.length}
-                          </Badge>
-                        )}
-                      </div>
-                      {p.showVariations ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
-                    </div>
-
-                    {p.showVariations && (
-                      <div className="space-y-4 p-4 border rounded-2xl bg-muted/10 animate-in fade-in slide-in-from-top-2 duration-300">
-                        {/* Suggestions */}
-                        {(VARIATION_SUGGESTIONS[p.subcategory || p.category] || []).length > 0 && (
-                          <div className="space-y-2">
-                            <p className="text-[10px] font-bold uppercase text-muted-foreground/40 tracking-widest">Suggestions</p>
-                            <div className="flex flex-wrap gap-2">
-                              {VARIATION_SUGGESTIONS[p.subcategory || p.category].map((suggestion) => (
-                                <Button
-                                  key={suggestion}
-                                  variant="outline"
-                                  size="sm"
-                                  className="h-7 text-[10px] rounded-full border-dashed bg-background/50"
-                                  onClick={() => {
-                                    const newVariations = [...(p.variations || []), { key: suggestion, value: "" }];
-                                    const newProducts = [...formData.products];
-                                    newProducts[i] = { ...p, variations: newVariations };
-                                    updateField("products", newProducts);
-                                  }}
-                                >
-                                  + {suggestion}
-                                </Button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        <div className="space-y-2">
-                          {(p.variations || []).map((v: any, vIdx: number) => (
-                            <div key={vIdx} className="flex gap-2 items-start">
-                              <input
-                                className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                                value={v.key}
-                                placeholder="Key (e.g. Size)"
-                                onChange={(e) => {
-                                  const newVariations = [...p.variations];
-                                  newVariations[vIdx] = { ...v, key: e.target.value };
-                                  const newProducts = [...formData.products];
-                                  newProducts[i] = { ...p, variations: newVariations };
-                                  updateField("products", newProducts);
-                                }}
-                              />
-                              <input
-                                className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                                value={v.value}
-                                placeholder="Value (e.g. 42)"
-                                onChange={(e) => {
-                                  const newVariations = [...p.variations];
-                                  newVariations[vIdx] = { ...v, value: e.target.value };
-                                  const newProducts = [...formData.products];
-                                  newProducts[i] = { ...p, variations: newVariations };
-                                  updateField("products", newProducts);
-                                }}
-                              />
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-10 w-10 text-muted-foreground hover:text-destructive rounded-lg"
-                                onClick={() => {
-                                  const newVariations = [...p.variations];
-                                  newVariations.splice(vIdx, 1);
-                                  const newProducts = [...formData.products];
-                                  newProducts[i] = { ...p, variations: newVariations };
-                                  updateField("products", newProducts);
-                                }}
-                              >
-                                <X className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          ))}
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="w-full h-10 border-dashed rounded-xl text-[10px] font-bold uppercase tracking-wider gap-2 hover:bg-background transition-colors"
-                            onClick={() => {
-                              const newVariations = [...(p.variations || []), { key: "", value: "" }];
-                              const newProducts = [...formData.products];
-                              newProducts[i] = { ...p, variations: newVariations };
-                              updateField("products", newProducts);
-                            }}
-                          >
-                            <Plus className="h-3 w-3" />
-                            Add Custom Variation
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                      <label className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">Status</label>
-                      <select
-                        className="h-10 w-full bg-background border rounded-lg px-3 text-sm outline-none focus:ring-2 focus:ring-primary/20"
-                        value={p.status || 'active'}
-                        onChange={(e) => {
-                          const newProducts = [...formData.products];
-                          newProducts[i] = { ...p, status: e.target.value };
-                          updateField("products", newProducts);
-                        }}
-                      >
-                        <option value="active">Active</option>
-                        <option value="paused">Paused</option>
-                        <option value="draft">Draft</option>
-                      </select>
-                    </div>
-                    {p.type === "product" && (
-                      <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">Availability</label>
-                        <select
-                          className="h-10 w-full bg-background border rounded-lg px-3 text-sm outline-none focus:ring-2 focus:ring-primary/20"
-                          value={p.availability || 'in_stock'}
-                          onChange={(e) => {
-                            const newProducts = [...formData.products];
-                            newProducts[i] = { ...p, availability: e.target.value };
-                            updateField("products", newProducts);
-                          }}
-                        >
-                          <option value="in_stock">In Stock</option>
-                          <option value="out_of_stock">Out of Stock</option>
-                          <option value="limited">Limited</option>
-                        </select>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <div 
-                      className="flex items-center justify-between cursor-pointer p-3 bg-muted/30 rounded-xl hover:bg-muted/50 transition-colors border border-primary/5"
-                      onClick={() => {
-                        const newProducts = [...formData.products];
-                        newProducts[i] = { ...p, showVariations: !p.showVariations };
-                        updateField("products", newProducts);
-                      }}
-                    >
-                      <div className="flex items-center gap-2">
-                        <Settings className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-xs font-bold uppercase tracking-wider">Variations & Options</span>
-                        {p.variations?.length > 0 && (
-                          <Badge variant="secondary" className="h-4 text-[9px] px-1 bg-primary/10 text-primary border-none">
-                            {p.variations.length}
-                          </Badge>
-                        )}
-                      </div>
-                      {p.showVariations ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
-                    </div>
-
-                    {p.showVariations && (
-                      <div className="space-y-4 p-4 border rounded-2xl bg-muted/10 animate-in fade-in slide-in-from-top-2 duration-300">
-                        {/* Suggestions */}
-                        {(VARIATION_SUGGESTIONS[p.subcategory || p.category] || []).length > 0 && (
-                          <div className="space-y-2">
-                            <p className="text-[10px] font-bold uppercase text-muted-foreground/40 tracking-widest">Suggestions</p>
-                            <div className="flex flex-wrap gap-2">
-                              {VARIATION_SUGGESTIONS[p.subcategory || p.category].map((suggestion) => (
-                                <Button
-                                  key={suggestion}
-                                  variant="outline"
-                                  size="sm"
-                                  className="h-7 text-[10px] rounded-full border-dashed bg-background/50"
-                                  onClick={() => {
-                                    const newVariations = [...(p.variations || []), { key: suggestion, value: "" }];
-                                    const newProducts = [...formData.products];
-                                    newProducts[i] = { ...p, variations: newVariations };
-                                    updateField("products", newProducts);
-                                  }}
-                                >
-                                  + {suggestion}
-                                </Button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        <div className="space-y-2">
-                          {(p.variations || []).map((v: any, vIdx: number) => (
-                            <div key={vIdx} className="flex gap-2 items-start">
-                              <input
-                                className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                                value={v.key}
-                                placeholder="Key (e.g. Size)"
-                                onChange={(e) => {
-                                  const newVariations = [...p.variations];
-                                  newVariations[vIdx] = { ...v, key: e.target.value };
-                                  const newProducts = [...formData.products];
-                                  newProducts[i] = { ...p, variations: newVariations };
-                                  updateField("products", newProducts);
-                                }}
-                              />
-                              <input
-                                className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                                value={v.value}
-                                placeholder="Value (e.g. 42)"
-                                onChange={(e) => {
-                                  const newVariations = [...p.variations];
-                                  newVariations[vIdx] = { ...v, value: e.target.value };
-                                  const newProducts = [...formData.products];
-                                  newProducts[i] = { ...p, variations: newVariations };
-                                  updateField("products", newProducts);
-                                }}
-                              />
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-10 w-10 text-muted-foreground hover:text-destructive rounded-lg"
-                                onClick={() => {
-                                  const newVariations = [...p.variations];
-                                  newVariations.splice(vIdx, 1);
-                                  const newProducts = [...formData.products];
-                                  newProducts[i] = { ...p, variations: newVariations };
-                                  updateField("products", newProducts);
-                                }}
-                              >
-                                <X className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          ))}
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="w-full h-10 border-dashed rounded-xl text-[10px] font-bold uppercase tracking-wider gap-2 hover:bg-background transition-colors"
-                            onClick={() => {
-                              const newVariations = [...(p.variations || []), { key: "", value: "" }];
-                              const newProducts = [...formData.products];
-                              newProducts[i] = { ...p, variations: newVariations };
-                              updateField("products", newProducts);
-                            }}
-                          >
-                            <Plus className="h-3 w-3" />
-                            Add Custom Variation
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
                   <div className="grid gap-3">
                     <div className="flex gap-2">
                       <input
@@ -1181,68 +887,195 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                         </div>
                       )}
                     </div>
-                            <div className="space-y-3">
-                              <div className="space-y-2">
-                                <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
-                                  Availability
-                                </label>
-                                <select
-                                  value={p.availability_status || 'in_stock'}
-                                  onChange={(e) => {
-                                    const newProducts = [...formData.products];
-                                    newProducts[i].availability_status = e.target.value as any;
-                                    updateField("products", newProducts);
-                                  }}
-                                  className="h-10 w-full px-3 bg-background border rounded-lg text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
-                                >
-                                  <option value="in_stock">In Stock</option>
-                                  <option value="limited">Limited Stock</option>
-                                  <option value="out_of_stock">Out of Stock</option>
-                                </select>
-                              </div>
-                              <div className="flex items-center justify-between p-3 bg-muted/20 rounded-lg border border-muted/20">
-                                <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest cursor-pointer">
-                                  Featured
-                                </label>
-                                <input
-                                  type="checkbox"
-                                  checked={p.is_featured || false}
-                                  onChange={(e) => {
-                                    const newProducts = [...formData.products];
-                                    newProducts[i].is_featured = e.target.checked;
-                                    updateField("products", newProducts);
-                                  }}
-                                  className="h-4 w-4 rounded cursor-pointer"
-                                />
-                              </div>
-                              <div className="space-y-2">
-                                <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
-                                  Badges
-                                </label>
-                                <div className="grid grid-cols-2 gap-2">
-                                  {['new', 'popular', 'best_value', 'limited_offer'].map((badge) => (
-                                    <label key={badge} className="flex items-center gap-2 p-2 bg-muted/10 rounded-lg border border-muted/20 cursor-pointer hover:bg-muted/20 transition-colors">
-                                      <input
-                                        type="checkbox"
-                                        checked={(p.badges || []).includes(badge as any)}
-                                        onChange={(e) => {
-                                          const newProducts = [...formData.products];
-                                          if (!newProducts[i].badges) newProducts[i].badges = [];
-                                          if (e.target.checked) {
-                                            newProducts[i].badges.push(badge as any);
-                                          } else {
-                                            newProducts[i].badges = newProducts[i].badges.filter((b: string) => b !== badge);
-                                          }
-                                          updateField("products", newProducts);
-                                        }}
-                                        className="h-4 w-4 rounded cursor-pointer"
-                                      />
-                                      <span className="text-xs font-bold capitalize">{badge.replace('_', ' ')}</span>
-                                    </label>
-                                  ))}
-                                </div>
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
+                        Availability
+                      </label>
+                      <select
+                        value={p.availability_status || 'in_stock'}
+                        onChange={(e) => {
+                          const newProducts = [...formData.products];
+                          newProducts[i].availability_status = e.target.value as any;
+                          updateField("products", newProducts);
+                        }}
+                        className="h-10 w-full px-3 bg-background border rounded-lg text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
+                      >
+                        <option value="in_stock">In Stock</option>
+                        <option value="limited">Limited Stock</option>
+                        <option value="out_of_stock">Out of Stock</option>
+                      </select>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
+                        Status
+                      </label>
+                      <select
+                        className="h-10 w-full bg-background border rounded-lg px-3 text-sm outline-none focus:ring-2 focus:ring-primary/20"
+                        value={p.status || 'active'}
+                        onChange={(e) => {
+                          const newProducts = [...formData.products];
+                          newProducts[i] = { ...p, status: e.target.value };
+                          updateField("products", newProducts);
+                        }}
+                      >
+                        <option value="active">Active</option>
+                        <option value="paused">Paused</option>
+                        <option value="draft">Draft</option>
+                      </select>
+                    </div>
+                    <div className="space-y-2">
+                      <div 
+                        className="flex items-center justify-between cursor-pointer p-3 bg-muted/30 rounded-xl hover:bg-muted/50 transition-colors border border-primary/5"
+                        onClick={() => {
+                          const newProducts = [...formData.products];
+                          newProducts[i] = { ...p, showVariations: !p.showVariations };
+                          updateField("products", newProducts);
+                        }}
+                      >
+                        <div className="flex items-center gap-2">
+                          <Settings className="h-4 w-4 text-muted-foreground" />
+                          <span className="text-xs font-bold uppercase tracking-wider">Variations & Options</span>
+                          {p.variations?.length > 0 && (
+                            <Badge variant="secondary" className="h-4 text-[9px] px-1 bg-primary/10 text-primary border-none">
+                              {p.variations.length}
+                            </Badge>
+                          )}
+                        </div>
+                        {p.showVariations ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+                      </div>
+
+                      {p.showVariations && (
+                        <div className="space-y-4 p-4 border rounded-2xl bg-muted/10 animate-in fade-in slide-in-from-top-2 duration-300">
+                          {/* Suggestions */}
+                          {(VARIATION_SUGGESTIONS[p.subcategory || p.category] || []).length > 0 && (
+                            <div className="space-y-2">
+                              <p className="text-[10px] font-bold uppercase text-muted-foreground/40 tracking-widest">Suggestions</p>
+                              <div className="flex flex-wrap gap-2">
+                                {VARIATION_SUGGESTIONS[p.subcategory || p.category].map((suggestion) => (
+                                  <Button
+                                    key={suggestion}
+                                    variant="outline"
+                                    size="sm"
+                                    className="h-7 text-[10px] rounded-full border-dashed bg-background/50"
+                                    onClick={() => {
+                                      const newVariations = [...(p.variations || []), { key: suggestion, value: "" }];
+                                      const newProducts = [...formData.products];
+                                      newProducts[i] = { ...p, variations: newVariations };
+                                      updateField("products", newProducts);
+                                    }}
+                                  >
+                                    + {suggestion}
+                                  </Button>
+                                ))}
                               </div>
                             </div>
+                          )}
+
+                          <div className="space-y-2">
+                            {(p.variations || []).map((v: any, vIdx: number) => (
+                              <div key={vIdx} className="flex gap-2 items-start">
+                                <input
+                                  className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
+                                  value={v.key}
+                                  placeholder="Key (e.g. Size)"
+                                  onChange={(e) => {
+                                    const newVariations = [...p.variations];
+                                    newVariations[vIdx] = { ...v, key: e.target.value };
+                                    const newProducts = [...formData.products];
+                                    newProducts[i] = { ...p, variations: newVariations };
+                                    updateField("products", newProducts);
+                                  }}
+                                />
+                                <input
+                                  className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
+                                  value={v.value}
+                                  placeholder="Value (e.g. 42)"
+                                  onChange={(e) => {
+                                    const newVariations = [...p.variations];
+                                    newVariations[vIdx] = { ...v, value: e.target.value };
+                                    const newProducts = [...formData.products];
+                                    newProducts[i] = { ...p, variations: newVariations };
+                                    updateField("products", newProducts);
+                                  }}
+                                />
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-10 w-10 text-muted-foreground hover:text-destructive rounded-lg"
+                                  onClick={() => {
+                                    const newVariations = [...p.variations];
+                                    newVariations.splice(vIdx, 1);
+                                    const newProducts = [...formData.products];
+                                    newProducts[i] = { ...p, variations: newVariations };
+                                    updateField("products", newProducts);
+                                  }}
+                                >
+                                  <X className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            ))}
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="w-full h-10 border-dashed rounded-xl text-[10px] font-bold uppercase tracking-wider gap-2 hover:bg-background transition-colors"
+                              onClick={() => {
+                                const newVariations = [...(p.variations || []), { key: "", value: "" }];
+                                const newProducts = [...formData.products];
+                                newProducts[i] = { ...p, variations: newVariations };
+                                updateField("products", newProducts);
+                              }}
+                            >
+                              <Plus className="h-3 w-3" />
+                              Add Custom Variation
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between p-3 bg-muted/20 rounded-lg border border-muted/20">
+                        <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest cursor-pointer">
+                          Featured
+                        </label>
+                        <input
+                          type="checkbox"
+                          checked={p.is_featured || false}
+                          onChange={(e) => {
+                            const newProducts = [...formData.products];
+                            newProducts[i].is_featured = e.target.checked;
+                            updateField("products", newProducts);
+                          }}
+                          className="h-4 w-4 rounded cursor-pointer"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
+                          Badges
+                        </label>
+                        <div className="grid grid-cols-2 gap-2">
+                          {['new', 'popular', 'best_value', 'limited_offer'].map((badge) => (
+                            <label key={badge} className="flex items-center gap-2 p-2 bg-muted/10 rounded-lg border border-muted/20 cursor-pointer hover:bg-muted/20 transition-colors">
+                              <input
+                                type="checkbox"
+                                checked={(p.badges || []).includes(badge as any)}
+                                onChange={(e) => {
+                                  const newProducts = [...formData.products];
+                                  if (!newProducts[i].badges) newProducts[i].badges = [];
+                                  if (e.target.checked) {
+                                    newProducts[i].badges.push(badge as any);
+                                  } else {
+                                    newProducts[i].badges = newProducts[i].badges.filter((b: string) => b !== badge);
+                                  }
+                                  updateField("products", newProducts);
+                                }}
+                                className="h-4 w-4 rounded cursor-pointer"
+                              />
+                              <span className="text-xs font-bold capitalize">{badge.replace('_', ' ')}</span>
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </Card>
               ))}
@@ -1656,7 +1489,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                       }`}
                       data-testid={`tab-product-card-${product.id}`}
                     >
-                      {product.name || 'Product/Services'}
+                      {product.name || 'Product/Service'}
                     </button>
                   ))}
                 </div>

@@ -2158,6 +2158,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                     })()
                   )}
                 </Card>
+                <div className="hidden lg:block h-20" aria-hidden="true" />
                 <div className="lg:hidden">
                   <NavigationButtons
                     step={step}

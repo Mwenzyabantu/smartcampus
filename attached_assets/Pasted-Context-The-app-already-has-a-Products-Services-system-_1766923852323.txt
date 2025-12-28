@@ -1,0 +1,137 @@
+Context:
+The app already has a Products & Services system with product/service type, pricing modes, availability, stock, images, and categories with subcategories.
+I want to add a lightweight, optional variations system that adapts to different product categories without changing the database structure per category.
+
+TASK 1 — Add Variations Field (Generic & Flexible)
+
+Goal:
+Allow products/services to have optional variations as simple key-value pairs.
+
+Requirements:
+
+Add an optional field to the product model:
+
+variations?: Array<{ key: string; value: string }>
+
+
+Variations are:
+
+Optional
+
+Not required for any category
+
+Not required for services or products
+
+No pricing, stock, or images per variation
+
+TASK 2 — Category-Aware Variation Suggestions (Frontend Only)
+
+Goal:
+Help users by suggesting common variation keys based on category or subcategory.
+
+Requirements:
+
+Create a frontend-only configuration object mapping categories/subcategories to suggested variation keys
+
+Example (can be partial, not exhaustive):
+
+Footwear → Size, Color
+
+Men's Wear → Size, Material
+
+Mobile Accessories → Type, Compatibility
+
+Gadgets → Brand, Model
+
+Software Services → Package, Platform
+
+Bakery → Flavor, Size
+
+Suggestions:
+
+Are clickable
+
+Auto-fill the “key” field when clicked
+
+Do NOT enforce any structure
+
+TASK 3 — Variations UI (Add / Remove / Optional)
+
+Goal:
+Make variations easy to manage without clutter.
+
+UI Requirements:
+
+Variations section is optional
+
+Show an “Add variation” button
+
+Each variation has:
+
+Key input
+
+Value input
+
+Remove button
+
+Users can:
+
+Add multiple variations
+
+Remove any variation at any time
+
+Variations can be empty or omitted entirely
+
+TASK 4 — Validation & API Safety
+
+Requirements:
+
+Update Zod schemas to allow optional variations array
+
+Do NOT require variations for submit
+
+Ensure POST and PATCH /api/products accept variations
+
+Variations must be saved and returned with product data
+
+TASK 5 — Display Behavior
+
+Requirements:
+
+Variations should display on product detail views as simple text or tags
+
+Variations should NOT affect:
+
+Pricing
+
+Stock
+
+Availability
+
+Services may display variations if provided (e.g. Package: Basic)
+
+IMPORTANT CONSTRAINTS
+
+Do NOT add variation-level pricing or inventory
+
+Do NOT hardcode variation fields in the database
+
+Do NOT enforce variations by category
+
+Do NOT redesign the entire form
+
+Follow existing code patterns and naming conventions
+
+Why This Prompt Is Safe for Fast Mode
+
+Small, focused tasks
+
+Clear field definitions
+
+Explicit constraints
+
+No schema explosion
+
+Frontend logic isolated from backend schema
+
+This is exactly how you grow a system without breaking it.

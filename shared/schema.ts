@@ -77,6 +77,8 @@ export const businesses = pgTable("businesses", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const productStatusEnum = pgEnum("product_status", ["active", "paused", "draft"]);
+
 export const products = pgTable("products", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   businessId: varchar("business_id").notNull().references(() => businesses.id),
@@ -87,12 +89,14 @@ export const products = pgTable("products", {
   subcategory: text("subcategory"),
   pricingType: pricingTypeEnum("pricing_type").notNull().default("fixed"),
   price: decimal("price", { precision: 10, scale: 2 }),
-  availability: availabilityEnum("availability"),
+  offerPrice: decimal("offer_price", { precision: 10, scale: 2 }),
+  availability: availabilityEnum("availability").default("in_stock"),
   stock: integer("stock"),
   duration: text("duration"),
   images: text("images").array(),
+  variations: jsonb("variations").$type<Array<{ key: string; value: string }>>().default([]),
   isFeatured: boolean("is_featured").default(false),
-  status: businessStatusEnum("status").notNull().default("draft"),
+  status: productStatusEnum("status").notNull().default("active"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

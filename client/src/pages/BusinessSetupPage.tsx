@@ -524,7 +524,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                         <option value="negotiable">Negotiable</option>
                       </select>
                     </div>
-                    {(p.pricing_mode === 'fixed' || p.pricing_mode === 'starting_from') && (
+                    {(p.pricing_mode === 'starting_from' || p.pricing_mode === 'fixed') && (
                       <div className="flex gap-2">
                         <div className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none flex items-center relative">
                           {p.pricing_mode === 'starting_from' && <span className="text-muted-foreground text-sm mr-1">From</span>}
@@ -541,16 +541,6 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                           />
                           <span className="text-muted-foreground text-sm ml-1">K</span>
                         </div>
-                        <input
-                          className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                          placeholder="Subcategory (optional)"
-                          value={p.subcategory || ""}
-                          onChange={(e) => {
-                            const newProducts = [...formData.products];
-                            newProducts[i].subcategory = e.target.value;
-                            updateField("products", newProducts);
-                          }}
-                        />
                       </div>
                     )}
                     <div className="grid grid-cols-2 gap-2">
@@ -595,18 +585,6 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                         </select>
                       </div>
                     </div>
-                    {(p.pricing_mode === 'free' || p.pricing_mode === 'negotiable') && (
-                      <input
-                        className="h-10 w-full bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                        placeholder="Category"
-                        value={p.category}
-                        onChange={(e) => {
-                          const newProducts = [...formData.products];
-                          newProducts[i].category = e.target.value;
-                          updateField("products", newProducts);
-                        }}
-                      />
-                    )}
                     <textarea
                       className="min-h-[80px] w-full bg-background border rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none resize-none"
                       placeholder="Brief description"

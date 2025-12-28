@@ -1905,14 +1905,36 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                               </div>
                             )}
                             {formData.whatsapp && (
-                              <div className="h-8 w-8 rounded-lg bg-green-500/10 flex items-center justify-center text-green-600">
-                                <MessageCircle className="h-4 w-4" />
-                              </div>
+                              <Button
+                                asChild
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 rounded-lg bg-green-500/10 text-green-600 hover:bg-green-500/20"
+                              >
+                                <a
+                                  href={`https://wa.me/${formData.whatsapp.replace(/\D/g, "")}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title="WhatsApp"
+                                >
+                                  <MessageCircle className="h-4 w-4" />
+                                </a>
+                              </Button>
                             )}
                             {formData.phone && (
-                              <div className="h-8 w-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-600">
-                                <Phone className="h-4 w-4" />
-                              </div>
+                              <Button
+                                asChild
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 rounded-lg bg-blue-500/10 text-blue-600 hover:bg-blue-500/20"
+                              >
+                                <a
+                                  href={`tel:${formData.phone}`}
+                                  title="Call"
+                                >
+                                  <Phone className="h-4 w-4" />
+                                </a>
+                              </Button>
                             )}
                           </div>
                           <div className="px-3 py-1.5 bg-muted/50 rounded-full text-[9px] font-bold uppercase tracking-wider text-[#67d450]">

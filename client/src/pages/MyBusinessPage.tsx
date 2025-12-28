@@ -6,6 +6,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Store, Edit, Plus, AlertCircle, CheckCircle, Clock, XCircle, Ban, Trash2, User as UserIcon } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { BusinessForm } from "@/components/forms/BusinessForm";
+import { ProductsList } from "@/components/ProductsList";
 import { EmptyState } from "@/components/EmptyState";
 import { useState } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -256,6 +257,13 @@ export default function MyBusinessPage({ onNavigateToProfile, onNavigateToSetup 
                       <div className="text-sm break-all" data-testid={`text-business-logo-${business.id}`}>{business.logo}</div>
                     </div>
                   )}
+                </div>
+
+                <div className="mb-6 pt-4 border-t">
+                  <div className="mb-4">
+                    <h3 className="text-lg font-semibold mb-3">Products & Services</h3>
+                    <ProductsList businessId={business.id} />
+                  </div>
                 </div>
 
                 <div className="flex gap-2 pt-4 border-t flex-wrap">

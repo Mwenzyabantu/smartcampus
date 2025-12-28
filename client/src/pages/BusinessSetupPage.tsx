@@ -25,6 +25,8 @@ import {
   X,
   MessageCircle,
   Phone,
+  Copy,
+  Check
 } from "lucide-react";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { Card } from "@/components/ui/card";
@@ -1922,19 +1924,62 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                               </Button>
                             )}
                             {formData.phone && (
-                              <Button
-                                asChild
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 rounded-lg bg-blue-500/10 text-blue-600 hover:bg-blue-500/20"
-                              >
-                                <a
-                                  href={`tel:${formData.phone}`}
-                                  title="Call"
-                                >
-                                  <Phone className="h-4 w-4" />
-                                </a>
-                              </Button>
+                              <Dialog>
+                                <DialogTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-8 w-8 rounded-lg bg-blue-500/10 text-blue-600 hover:bg-blue-500/20"
+                                    title="View Phone Number"
+                                  >
+                                    <Phone className="h-4 w-4" />
+                                  </Button>
+                                </DialogTrigger>
+                                <DialogContent className="sm:max-w-md">
+                                  <DialogHeader>
+                                    <DialogTitle>Contact Number</DialogTitle>
+                                    <DialogDescription>
+                                      Call or copy the business phone number.
+                                    </DialogDescription>
+                                  </DialogHeader>
+                                  <div className="flex items-center space-x-2 pt-4">
+                                    <div className="grid flex-1 gap-2">
+                                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                        Phone Number
+                                      </p>
+                                      <div className="flex h-10 w-full rounded-lg border border-input bg-muted/30 px-3 py-2 text-sm font-bold ring-offset-background flex items-center">
+                                        {formData.phone}
+                                      </div>
+                                    </div>
+                                    <div className="flex gap-2 self-end">
+                                      <Button
+                                        size="icon"
+                                        variant="outline"
+                                        className="h-10 w-10 rounded-lg hover-elevate active-elevate-2"
+                                        onClick={() => {
+                                          navigator.clipboard.writeText(formData.phone);
+                                          toast({
+                                            title: "Copied!",
+                                            description: "Phone number copied to clipboard.",
+                                          });
+                                        }}
+                                      >
+                                        <Copy className="h-4 w-4" />
+                                      </Button>
+                                      <Button
+                                        asChild
+                                        variant="default"
+                                        size="icon"
+                                        className="h-10 w-10 rounded-lg bg-[#67d450] hover:bg-[#5bb844] text-white hover-elevate active-elevate-2"
+                                      >
+                                        <a href={`tel:${formData.phone}`}>
+                                          <Phone className="h-4 w-4" />
+                                        </a>
+                                      </Button>
+                                    </div>
+                                  </div>
+                                </DialogContent>
+                              </Dialog>
                             )}
                           </div>
                           <div className="px-3 py-1.5 bg-muted/50 rounded-full text-[9px] font-bold uppercase tracking-wider text-[#67d450]">

@@ -28,11 +28,11 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import CampusMap from "@/components/CampusMap";
-import MapControls from "@/components/MapControls";
-import BusinessCard from "@/components/BusinessCard";
-import EventCard from "@/components/EventCard";
-import RoomCard from "@/components/RoomCard";
+import { CampusMap } from "@/components/CampusMap";
+import { MapControls } from "@/components/MapControls";
+import { BusinessCard } from "@/components/BusinessCard";
+import { EventCard } from "@/components/EventCard";
+import { RoomCard } from "@/components/RoomCard";
 
 interface Product {
   id: string;
@@ -518,7 +518,7 @@ export default function BusinessSetupPage({ onBack }: { onBack: () => void }) {
                 ref={mapRef}
                 locations={[]}
                 center={mapCenter}
-                onMapClick={(coords) => {
+                onMapClick={(coords: [number, number]) => {
                   setTempCoords({ lat: coords[0], lng: coords[1] });
                   setShowConfirmLocation(true);
                 }}

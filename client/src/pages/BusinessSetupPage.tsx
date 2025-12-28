@@ -2015,6 +2015,15 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                             </div>
                           )}
                           <div className="space-y-2">
+                            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase text-muted-foreground/40 tracking-widest">
+                              <span>{product.category || "General"}</span>
+                              {product.subcategory && (
+                                <>
+                                  <ChevronRight className="h-2.5 w-2.5" />
+                                  <span>{product.subcategory}</span>
+                                </>
+                              )}
+                            </div>
                             <div className="flex items-center justify-between gap-2 flex-wrap">
                               <h3 className="text-xl font-bold truncate leading-tight">
                                 {product.name || "Product Name"}
@@ -2048,7 +2057,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                               {product.pricing_mode === 'free' 
                                 ? 'Free' 
                                 : product.pricing_mode === 'negotiable' 
-                                  ? 'Price on Request'
+                                  ? product.price ? `Offer K${product.price}` : 'Price on Request'
                                   : product.pricing_mode === 'starting_from'
                                     ? product.price ? `From K${product.price}` : 'Price TBD'
                                     : product.price ? `K${product.price}` : "Price TBD"}
@@ -2056,11 +2065,22 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                             <p className="text-xs text-muted-foreground leading-relaxed">
                               {product.description || "No description provided"}
                             </p>
+                            
+                            {product.variations && product.variations.length > 0 && (
+                              <div className="flex flex-wrap gap-1.5 pt-1">
+                                {product.variations.map((v: any, idx: number) => (
+                                  <Badge key={idx} variant="outline" className="text-[9px] h-5 px-1.5 font-medium border-muted/30 bg-muted/5">
+                                    <span className="text-muted-foreground mr-1">{v.key}:</span>
+                                    <span>{v.value}</span>
+                                  </Badge>
+                                ))}
+                              </div>
+                            )}
                           </div>
                           <div className="pt-4 border-t space-y-3">
                             <div className="flex items-center justify-between">
                               <span className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
-                                Stock
+                                {product.type === 'service' ? 'Availability' : 'Stock'}
                               </span>
                               <Badge className={`border-none text-[9px] font-bold ${
                                 product.availability_status === 'in_stock' ? 'bg-green-500/10 text-green-600' :

@@ -63,7 +63,7 @@ function ProductImageSlideshow({ images, name }: { images: string[]; name: strin
 
   useEffect(() => {
     if (!isPaused && images.length > 1 && !showMagnified) {
-      timerRef.current = setInterval(() => nextImage(), 3000);
+      timerRef.current = setInterval(() => nextImage(), 5000);
     }
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
@@ -223,7 +223,7 @@ function ProductCardImageMiniSlideshow({ images, name, price }: { images: string
     if (images.length <= 1) return;
     const timer = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % images.length);
-    }, 3000);
+    }, 5000);
     return () => clearInterval(timer);
   }, [images.length]);
 

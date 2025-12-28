@@ -1930,8 +1930,18 @@ export default function BusinessSetupPage({ onBack, onViewMap, onNavigateToBusin
                           </div>
                         </div>
 
-                        <div className="pt-6 border-t flex items-center justify-between">
+                        <div className="pt-6 border-t flex items-center justify-between flex-wrap gap-3">
                           <div className="flex gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-8 px-3 text-[9px] font-bold rounded-lg border-[#67d450] text-[#67d450] hover:bg-[#67d450]/5 flex items-center gap-1"
+                              onClick={() => onNavigateToBusiness?.()}
+                              data-testid="button-see-business-page"
+                            >
+                              <Store className="h-3 w-3" />
+                              See on Business Page
+                            </Button>
                             {formData.latitude && formData.longitude ? (
                               <Button
                                 variant="outline"

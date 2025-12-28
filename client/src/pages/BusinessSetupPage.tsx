@@ -216,6 +216,40 @@ function ProductImageSlideshow({ images, name }: { images: string[]; name: strin
   );
 }
 
+function ProductCardImageMiniSlideshow({ images }: { images: string[] }) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    if (images.length <= 1) return;
+    const timer = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % images.length);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [images.length]);
+
+  return (
+    <div className="w-full h-full relative overflow-hidden rounded-lg">
+      <img
+        src={images[currentIndex]}
+        className="w-full h-full object-cover transition-opacity duration-500"
+        alt="Product Preview"
+      />
+      {images.length > 1 && (
+        <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex gap-0.5">
+          {images.map((_, idx) => (
+            <div
+              key={idx}
+              className={`h-0.5 rounded-full transition-all duration-300 ${
+                idx === currentIndex ? "w-2 bg-white" : "w-1 bg-white/40"
+              }`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () => void; onViewMap?: () => void }) {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
@@ -1641,15 +1675,24 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                                 return visibleProducts.map((p: any) => (
                                   <div
                                     key={p.id}
-                                    className="p-3 bg-muted/30 rounded-xl border border-primary/5 hover:bg-muted/50 transition-colors cursor-pointer animate-in fade-in duration-500"
+                                    className="p-2 bg-muted/30 rounded-xl border border-primary/5 hover:bg-muted/50 transition-colors cursor-pointer animate-in fade-in duration-500 flex flex-col gap-2"
                                     onClick={() => setPreviewCardType(p.id)}
                                   >
-                                    <p className="text-[11px] font-bold truncate mb-1">
-                                      {p.name || "Product Name"}
-                                    </p>
-                                    <p className="text-[10px] text-green-600 font-bold">
-                                      {p.price ? `K${p.price}` : "Free/Ask"}
-                                    </p>
+                                    <div className="aspect-square w-full bg-muted/20 rounded-lg overflow-hidden flex items-center justify-center">
+                                      {p.images && p.images.length > 0 ? (
+                                        <ProductCardImageMiniSlideshow images={p.images} />
+                                      ) : (
+                                        <ImageIcon className="h-4 w-4 text-muted-foreground/20" />
+                                      )}
+                                    </div>
+                                    <div className="min-w-0">
+                                      <p className="text-[11px] font-bold truncate mb-0.5">
+                                        {p.name || "Product Name"}
+                                      </p>
+                                      <p className="text-[10px] text-green-600 font-bold">
+                                        {p.price ? `K${p.price}` : "Free/Ask"}
+                                      </p>
+                                    </div>
                                   </div>
                                 ));
                               })()

@@ -230,6 +230,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
   const [tempCoords, setTempCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [previewCardType, setPreviewCardType] = useState<'business' | string>('business');
   const [carouselIndex, setCarouselIndex] = useState(0);
+  const [showAllProducts, setShowAllProducts] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     logo: "",
@@ -1609,17 +1610,34 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                         </div>
 
                         <div className="space-y-4 pt-2">
-                          <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
-                            Featured Products
-                          </p>
-                          <div className="grid grid-cols-2 gap-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
+                              Featured Products
+                            </p>
+                            {formData.products.length > 2 && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-5 px-2 text-[9px] font-bold uppercase tracking-wider text-green-600 hover:bg-green-600/10"
+                                onClick={() => setShowAllProducts(!showAllProducts)}
+                              >
+                                {showAllProducts ? 'Show Less' : 'See All'}
+                              </Button>
+                            )}
+                          </div>
+                          <div className={`grid gap-3 ${showAllProducts ? 'grid-cols-2' : 'grid-cols-2'}`}>
                             {formData.products.length > 0 ? (
                               (() => {
-                                const visibleProducts = [];
-                                for (let i = 0; i < 2; i++) {
-                                  const idx = (carouselIndex + i) % formData.products.length;
-                                  visibleProducts.push(formData.products[idx]);
-                                }
+                                const visibleProducts = showAllProducts 
+                                  ? formData.products 
+                                  : (() => {
+                                      const products = [];
+                                      for (let i = 0; i < 2; i++) {
+                                        const idx = (carouselIndex + i) % formData.products.length;
+                                        products.push(formData.products[idx]);
+                                      }
+                                      return products;
+                                    })();
                                 return visibleProducts.map((p: any) => (
                                   <div
                                     key={p.id}

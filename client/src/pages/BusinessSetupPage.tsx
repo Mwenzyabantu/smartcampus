@@ -156,18 +156,18 @@ function ProductImageSlideshow({ images, name }: { images: string[]; name: strin
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="absolute left-4 top-1/2 -translate-y-1/2 h-10 w-10 bg-white/10 hover:bg-white/20 text-white rounded-full backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 h-12 w-12 bg-white/20 hover:bg-white/40 text-white rounded-full backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 shadow-lg"
                   onClick={prevImage}
                 >
-                  <ChevronLeft className="h-6 w-6" />
+                  <ChevronLeft className="h-8 w-8" />
                 </Button>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="absolute right-4 top-1/2 -translate-y-1/2 h-10 w-10 bg-white/10 hover:bg-white/20 text-white rounded-full backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 h-12 w-12 bg-white/20 hover:bg-white/40 text-white rounded-full backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 shadow-lg"
                   onClick={nextImage}
                 >
-                  <ChevronRight className="h-6 w-6" />
+                  <ChevronRight className="h-8 w-8" />
                 </Button>
               </>
             )}
@@ -176,10 +176,10 @@ function ProductImageSlideshow({ images, name }: { images: string[]; name: strin
               <Button
                 variant="outline"
                 size="sm"
-                className="bg-background/10 border-white/20 text-white hover:bg-background/20 rounded-full h-9 px-4 gap-2 backdrop-blur-md"
+                className="bg-white/20 border-white/30 text-white hover:bg-white/40 rounded-full h-10 px-6 gap-2 backdrop-blur-md font-bold shadow-lg"
                 onClick={downloadImage}
               >
-                <Download className="h-4 w-4" />
+                <Download className="h-5 w-5" />
                 Download
               </Button>
               <Button

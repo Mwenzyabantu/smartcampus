@@ -1698,9 +1698,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                           : "text-muted-foreground hover:bg-muted/50"
                       }`}
                       onClick={() => setShowCustomerView(true)}
-                    >
-                      Customer
-                    </Button>
+                    >Preview as Customer</Button>
                   </div>
                 </div>
 

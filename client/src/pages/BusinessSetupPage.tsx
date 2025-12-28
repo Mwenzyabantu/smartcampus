@@ -648,6 +648,22 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                   </div>
                 )}
               </div>
+              <div className="flex items-center justify-between p-3 px-4 bg-muted/30 rounded-lg border border-muted/20">
+                <div className="space-y-0.5">
+                  <p className="text-xs font-bold">Currently Open</p>
+                  <p className="text-[10px] text-muted-foreground">
+                    Toggle status
+                  </p>
+                </div>
+                <Button
+                  variant={formData.isOpen ? "default" : "outline"}
+                  size="sm"
+                  className="h-7 px-3 text-[10px] font-bold uppercase tracking-wider"
+                  onClick={() => updateField("isOpen", !formData.isOpen)}
+                >
+                  {formData.isOpen ? "Close Shop" : "Open Shop"}
+                </Button>
+              </div>
             </div>
           </div>
         );

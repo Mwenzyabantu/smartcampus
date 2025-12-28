@@ -49,8 +49,8 @@ export default function DashboardPage({
   });
 
   const freeRooms = rooms.filter(r => r.status === 'free').slice(0, 2);
-  const featuredBusinesses = businesses.slice(0, 3);
-  const upcomingEvents = events.slice(0, 3);
+  const featuredBusinesses = businesses.filter(b => b.status === 'live').slice(0, 3);
+  const upcomingEvents = events.filter(e => e.status === 'live').slice(0, 3);
 
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);

@@ -156,18 +156,18 @@ function ProductImageSlideshow({ images, name }: { images: string[]; name: strin
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="absolute left-[-24px] sm:left-[-32px] top-1/2 -translate-y-1/2 h-12 w-12 bg-white/20 hover:bg-white/40 text-white rounded-full backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 shadow-lg z-50"
+                  className="absolute left-0 top-1/2 -translate-y-1/2 h-full w-16 hover:bg-white/10 text-white rounded-none backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all duration-300 z-50 flex items-center justify-center"
                   onClick={prevImage}
                 >
-                  <ChevronLeft className="h-8 w-8" />
+                  <ChevronLeft className="h-10 w-10 drop-shadow-lg" />
                 </Button>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="absolute right-[-24px] sm:right-[-32px] top-1/2 -translate-y-1/2 h-12 w-12 bg-white/20 hover:bg-white/40 text-white rounded-full backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 shadow-lg z-50"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 h-full w-16 hover:bg-white/10 text-white rounded-none backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all duration-300 z-50 flex items-center justify-center"
                   onClick={nextImage}
                 >
-                  <ChevronRight className="h-8 w-8" />
+                  <ChevronRight className="h-10 w-10 drop-shadow-lg" />
                 </Button>
               </>
             )}

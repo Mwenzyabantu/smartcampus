@@ -511,7 +511,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                         onChange={(e) => {
                           const newProducts = [...formData.products];
                           newProducts[i].pricing_mode = e.target.value as any;
-                          if (e.target.value === 'free' || e.target.value === 'negotiable') {
+                          if (e.target.value === 'free') {
                             newProducts[i].price = '';
                           }
                           updateField("products", newProducts);
@@ -524,14 +524,15 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                         <option value="negotiable">Negotiable</option>
                       </select>
                     </div>
-                    {(p.pricing_mode === 'starting_from' || p.pricing_mode === 'fixed') && (
+                    {(p.pricing_mode === 'starting_from' || p.pricing_mode === 'fixed' || p.pricing_mode === 'negotiable') && (
                       <div className="flex gap-2">
                         <div className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none flex items-center relative">
                           {p.pricing_mode === 'starting_from' && <span className="text-muted-foreground text-sm mr-1">From</span>}
+                          {p.pricing_mode === 'negotiable' && <span className="text-muted-foreground text-sm mr-1">Offer</span>}
                           <input
                             type="number"
                             className="h-10 flex-1 bg-background px-0 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                            placeholder="Enter amount"
+                            placeholder={p.pricing_mode === 'negotiable' ? "Enter offer price" : "Enter amount"}
                             value={p.price}
                             onChange={(e) => {
                               const newProducts = [...formData.products];

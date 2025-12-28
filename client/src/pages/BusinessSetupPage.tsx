@@ -282,6 +282,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
     hours: "",
     isOpen: true,
     whatsapp: "",
+    countryCode: "+260",
     phone: "",
     location: "",
     locationName: "",
@@ -1223,8 +1224,17 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
               <div className="space-y-2">
                 <label className="text-sm font-semibold">WhatsApp Number</label>
                 <div className="flex gap-2">
-                  <div className="h-12 w-12 bg-muted rounded-lg flex items-center justify-center">
-                    <span className="text-xs font-bold">+260</span>
+                  <div className="relative">
+                    <input
+                      className="h-12 w-16 bg-muted rounded-lg flex items-center justify-center text-xs font-bold text-center border-none focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                      value={formData.countryCode}
+                      onChange={(e) => {
+                        let val = e.target.value;
+                        if (val && !val.startsWith('+')) val = '+' + val;
+                        updateField("countryCode", val);
+                      }}
+                      placeholder="+260"
+                    />
                   </div>
                   <input
                     className="h-12 flex-1 bg-background border rounded-lg px-4 focus:ring-2 focus:ring-primary/20 outline-none transition-all"

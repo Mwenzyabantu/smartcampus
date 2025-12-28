@@ -2025,13 +2025,18 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                       return product ? (
                         <div className="p-6 space-y-4">
                           <div className="aspect-square bg-muted/30 rounded-xl border border-primary/5 flex items-center justify-center overflow-hidden relative">
-                            <img
-                              src={product.images[0]}
-                              className="w-full h-full object-cover [image-rendering:auto]"
-                              alt={product.name}
-                              loading="eager"
-                            />
-                            {!product.images || product.images.length === 0 && (
+                            {product.images && product.images.length > 0 ? (
+                              showCustomerView ? (
+                                <ProductImageSlideshow images={product.images} name={product.name} />
+                              ) : (
+                                <img
+                                  src={product.images[0]}
+                                  className="w-full h-full object-cover [image-rendering:auto]"
+                                  alt={product.name}
+                                  loading="eager"
+                                />
+                              )
+                            ) : (
                               <div className="flex flex-col items-center gap-2 text-muted-foreground/20">
                                 <ImageIcon className="h-16 w-16" />
                                 <span className="text-[10px] font-bold uppercase tracking-tighter">

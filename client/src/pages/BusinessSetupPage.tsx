@@ -1077,18 +1077,18 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                           </div>
 
                           {p.showVariations && (
-                            <div className="space-y-4 p-4 border rounded-2xl bg-muted/10 animate-in fade-in slide-in-from-top-2 duration-300">
+                            <div className="space-y-3 p-3 border rounded-xl bg-muted/5 animate-in fade-in slide-in-from-top-1 duration-200">
                               {/* Suggestions */}
                               {(VARIATION_SUGGESTIONS[p.subcategory || p.category] || []).length > 0 && (
-                                <div className="space-y-2">
-                                  <p className="text-[10px] font-bold uppercase text-muted-foreground/40 tracking-widest">Suggestions</p>
-                                  <div className="flex flex-wrap gap-2">
+                                <div className="space-y-1.5">
+                                  <p className="text-[9px] font-bold uppercase text-muted-foreground/30 tracking-widest">Suggestions</p>
+                                  <div className="flex flex-wrap gap-1.5">
                                     {VARIATION_SUGGESTIONS[p.subcategory || p.category].map((suggestion) => (
                                       <Button
                                         key={suggestion}
                                         variant="outline"
                                         size="sm"
-                                        className="h-7 text-[10px] rounded-full border-dashed bg-background/50"
+                                        className="h-6 text-[9px] px-2 rounded-full border-dashed bg-background/30"
                                         onClick={() => {
                                           const newVariations = [...(p.variations || []), { key: suggestion, value: "" }];
                                           const newProducts = [...formData.products];
@@ -1103,11 +1103,11 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                                 </div>
                               )}
 
-                              <div className="space-y-2">
+                              <div className="space-y-1.5">
                                 {(p.variations || []).map((v: any, vIdx: number) => (
-                                  <div key={vIdx} className="flex gap-2 items-start">
+                                  <div key={vIdx} className="flex gap-1.5 items-center">
                                     <input
-                                      className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
+                                      className="h-8 flex-1 bg-background border rounded-md px-2 text-[11px] focus:ring-1 focus:ring-primary/20 outline-none"
                                       value={v.key}
                                       placeholder="Key (e.g. Size)"
                                       onChange={(e) => {
@@ -1119,7 +1119,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                                       }}
                                     />
                                     <input
-                                      className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
+                                      className="h-8 flex-1 bg-background border rounded-md px-2 text-[11px] focus:ring-1 focus:ring-primary/20 outline-none"
                                       value={v.value}
                                       placeholder="Value (e.g. 42)"
                                       onChange={(e) => {
@@ -1133,7 +1133,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                                     <Button
                                       variant="ghost"
                                       size="icon"
-                                      className="h-10 w-10 text-muted-foreground hover:text-destructive rounded-lg"
+                                      className="h-8 w-8 text-muted-foreground hover:text-destructive rounded-md"
                                       onClick={() => {
                                         const newVariations = [...p.variations];
                                         newVariations.splice(vIdx, 1);
@@ -1142,14 +1142,14 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                                         updateField("products", newProducts);
                                       }}
                                     >
-                                      <X className="h-4 w-4" />
+                                      <X className="h-3.5 w-3.5" />
                                     </Button>
                                   </div>
                                 ))}
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  className="w-full h-10 border-dashed rounded-xl text-[10px] font-bold uppercase tracking-wider gap-2 hover:bg-background transition-colors"
+                                  className="w-full h-8 border-dashed rounded-lg text-[9px] font-bold uppercase tracking-wider gap-1.5 hover:bg-background transition-colors"
                                   onClick={() => {
                                     const newVariations = [...(p.variations || []), { key: "", value: "" }];
                                     const newProducts = [...formData.products];

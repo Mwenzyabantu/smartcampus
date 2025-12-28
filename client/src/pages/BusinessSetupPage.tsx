@@ -258,25 +258,25 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
     Sun: { isOpen: false, start: "08:00", end: "17:00" },
   });
 
-  const isCurrentlyOpen = useMemo(() => {
-    if (!formData.isOpen) return false;
-    
-    const now = new Date();
-    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const currentDay = days[now.getDay()];
-    const config = hoursConfig[currentDay];
-    
-    if (!config?.isOpen) return false;
-    
-    const currentTime = now.getHours() * 60 + now.getMinutes();
-    const [startH, startM] = config.start.split(':').map(Number);
-    const [endH, endM] = config.end.split(':').map(Number);
-    
-    const startTime = startH * 60 + startM;
-    const endTime = endH * 60 + endM;
-    
-    return currentTime >= startTime && currentTime <= endTime;
-  }, [formData.isOpen, hoursConfig]);
+  // const isCurrentlyOpen = useMemo(() => {
+  //   if (!formData.isOpen) return false;
+  //   
+  //   const now = new Date();
+  //   const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  //   const currentDay = days[now.getDay()];
+  //   const config = hoursConfig[currentDay];
+  //   
+  //   if (!config?.isOpen) return false;
+  //   
+  //   const currentTime = now.getHours() * 60 + now.getMinutes();
+  //   const [startH, startM] = config.start.split(':').map(Number);
+  //   const [endH, endM] = config.end.split(':').map(Number);
+  //   
+  //   const startTime = startH * 60 + startM;
+  //   const endTime = endH * 60 + endM;
+  //   
+  //   return currentTime >= startTime && currentTime <= endTime;
+  // }, [formData.isOpen, hoursConfig]);
 
   // Load form data from localStorage on mount
   useEffect(() => {
@@ -648,7 +648,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                   </div>
                 )}
               </div>
-              <div className="flex items-center justify-between p-3 px-4 bg-muted/30 rounded-lg border border-muted/20">
+              {/* <div className="flex items-center justify-between p-3 px-4 bg-muted/30 rounded-lg border border-muted/20">
                 <div className="space-y-0.5">
                   <p className="text-xs font-bold">Currently Open</p>
                   <p className="text-[10px] text-muted-foreground">
@@ -663,7 +663,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                 >
                   {formData.isOpen ? "Close Shop" : "Open Shop"}
                 </Button>
-              </div>
+              </div> */}
             </div>
           </div>
         );
@@ -1579,7 +1579,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                             <h3 className="text-xl font-bold truncate leading-tight">
                               {formData.name || "Business Name"}
                             </h3>
-                            <div className="flex gap-2 shrink-0">
+                            {/* <div className="flex gap-2 shrink-0">
                               <Badge
                                 variant="secondary"
                                 className={`border-none text-[9px] h-5 px-2 font-bold uppercase tracking-wider ${
@@ -1590,7 +1590,7 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                               >
                                 {isCurrentlyOpen ? "Open" : "Closed"}
                               </Badge>
-                            </div>
+                            </div> */}
                           </div>
                           <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                             {formData.description ||

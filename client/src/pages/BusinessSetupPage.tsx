@@ -229,6 +229,23 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
   const [showConfirmLocation, setShowConfirmLocation] = useState(false);
   const [tempCoords, setTempCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [previewCardType, setPreviewCardType] = useState<'business' | string>('business');
+  const [formData, setFormData] = useState({
+    name: "",
+    logo: "",
+    coverImage: "",
+    description: "",
+    extendedDescription: "",
+    hours: "",
+    isOpen: true,
+    whatsapp: "",
+    phone: "",
+    location: "",
+    locationName: "",
+    latitude: "",
+    longitude: "",
+    products: [] as any[],
+  });
+
   const [hoursConfig, setHoursConfig] = useState<
     Record<string, { isOpen: boolean; start: string; end: string }>
   >({
@@ -260,22 +277,6 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
     
     return currentTime >= startTime && currentTime <= endTime;
   }, [formData.isOpen, hoursConfig]);
-  const [formData, setFormData] = useState({
-    name: "",
-    logo: "",
-    coverImage: "",
-    description: "",
-    extendedDescription: "",
-    hours: "",
-    isOpen: true,
-    whatsapp: "",
-    phone: "",
-    location: "",
-    locationName: "",
-    latitude: "",
-    longitude: "",
-    products: [] as any[],
-  });
 
   // Load form data from localStorage on mount
   useEffect(() => {

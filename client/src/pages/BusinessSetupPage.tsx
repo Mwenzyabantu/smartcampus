@@ -1253,19 +1253,21 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                     defaultCountry="ZM"
                     value={formData.whatsapp}
                     onChange={(val) => {
-                      if (!val) {
-                        updateField("whatsapp", "");
+                      // val from react-phone-number-input always includes the country code if it's set
+                      // If user tries to delete the country code part (e.g. they typed +26 but ZM is +260)
+                      // we should prevent the update if it doesn't start with the required prefix or is too short.
+                      
+                      // For Zambia (+260), the prefix is +260
+                      const prefix = "+260";
+                      
+                      // If someone tries to clear it or it doesn't start with prefix, restore prefix
+                      if (!val || !val.startsWith(prefix)) {
+                        updateField("whatsapp", prefix);
                         return;
                       }
 
-                      // Prevent deleting the country code if it was already there
-                      if (formData.whatsapp && val.length < formData.whatsapp.length && !val.includes('+')) {
-                         return;
-                      }
-                      
                       const digits = val.replace(/\D/g, "");
-                      // Zambia (+260) + 9 digits = 12 total digits. 
-                      // Strictly enforce 12 digits total.
+                      // Zambia (+260) + 9 digits = 12 total digits.
                       if (digits.length > 12) {
                         return;
                       }
@@ -1285,15 +1287,13 @@ export default function BusinessSetupPage({ onBack, onViewMap }: { onBack: () =>
                     defaultCountry="ZM"
                     value={formData.phone}
                     onChange={(val) => {
-                      if (!val) {
-                        updateField("phone", "");
+                      const prefix = "+260";
+                      
+                      if (!val || !val.startsWith(prefix)) {
+                        updateField("phone", prefix);
                         return;
                       }
 
-                      if (formData.phone && val.length < formData.phone.length && !val.includes('+')) {
-                         return;
-                      }
-                      
                       const digits = val.replace(/\D/g, "");
                       if (digits.length > 12) {
                         return;

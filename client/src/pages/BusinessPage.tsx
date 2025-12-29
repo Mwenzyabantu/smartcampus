@@ -303,11 +303,49 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
         </div>
       </div>
 
-      <main className="flex-1 overflow-auto">
+      <main className="flex-1 overflow-auto bg-background">
+        {/* Cover Photo Section */}
+        <div className="relative w-full h-48 bg-gradient-to-b from-yellow-100 to-yellow-50 flex items-center justify-center overflow-hidden">
+          {business.coverImage ? (
+            <img src={business.coverImage} className="w-full h-full object-cover" alt="Cover" />
+          ) : (
+            <div className="text-gray-400 text-sm font-semibold tracking-widest">COVER-PHOTO</div>
+          )}
+        </div>
+
+        {/* Business Info Section */}
+        <div className="px-4 py-6 border-b bg-background">
+          <div className="flex items-start gap-4 mb-4">
+            {/* Logo */}
+            <div className="h-16 w-16 rounded-lg bg-gray-300 overflow-hidden flex-shrink-0">
+              {business.logo ? (
+                <img src={business.logo} className="w-full h-full object-cover" alt="Logo" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-xs font-bold text-gray-400">Logo</div>
+              )}
+            </div>
+
+            {/* Business Name & Info */}
+            <div className="flex-1">
+              <h2 className="text-base font-bold">{business.name}</h2>
+              <p className="text-sm text-muted-foreground">{business.description || "Short Tagline"}</p>
+            </div>
+
+            {/* Location */}
+            <div className="text-right">
+              <div className="flex items-center gap-1 text-muted-foreground mb-2">
+                <MapPin className="h-4 w-4" />
+              </div>
+              <p className="text-xs font-semibold">Location ({business.locationName})</p>
+              <p className="text-xs text-blue-600 hover:underline cursor-pointer">see on map</p>
+            </div>
+          </div>
+        </div>
+
+        {/* COMMENTED OUT - THREE COLUMN LAYOUT (REUSE LATER) */}
+        {/* 
         <div className="w-full max-w-7xl mx-auto p-4 lg:p-8">
           <div className="space-y-6 py-4">
-            {/* Three Column Layout - Business Card | Product Details | Product Showcase */}
-            {/* 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
               // Column 1: Business Card
               <div className="space-y-4">
@@ -509,9 +547,9 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
                 </Card>
               </div>
             </div>
-            */}
           </div>
         </div>
+        */}
       </main>
     </div>
   );

@@ -314,10 +314,10 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
         </div>
 
         {/* Business Info Section - Overlayed */}
-        <div className="relative z-10 px-4 py-6">
-          <div className="flex items-start gap-4 mb-4 pl-[44px] pr-[44px] pt-[0px] pb-[0px] text-[15px]">
+        <div className="relative z-10 px-4 pt-4 pb-2">
+          <div className="flex items-start gap-4 mb-2 pl-4 pr-4">
             {/* Logo */}
-            <div className="h-16 w-16 rounded-lg bg-gray-300 overflow-hidden flex-shrink-0 border-4 border-white shadow-lg">
+            <div className="h-20 w-20 rounded-2xl bg-gray-300 overflow-hidden flex-shrink-0 border-4 border-white/20 shadow-2xl backdrop-blur-sm">
               {business.logo ? (
                 <img src={business.logo} className="w-full h-full object-cover" alt="Logo" />
               ) : (
@@ -326,19 +326,44 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
             </div>
 
             {/* Business Name & Info */}
-            <div className="flex-1">
-              <h2 className="text-base font-bold text-white">{business.name}</h2>
-              <p className="text-sm text-white/80">{business.description || "Short Tagline"}</p>
-            </div>
-
-            {/* Location */}
-            <div className="text-right">
-              <div className="flex items-center gap-1 text-white/80 mb-2">
-                <MapPin className="h-4 w-4" />
+            <div className="flex-1 pt-1">
+              <div className="flex items-center gap-2 mb-1">
+                <h2 className="text-xl font-bold text-white tracking-tight leading-tight">{business.name}</h2>
+                <Badge variant="outline" className={`text-[10px] h-5 px-2 font-bold uppercase tracking-wider ${isCurrentlyOpen ? "bg-green-500/20 text-green-400 border-green-500/30" : "bg-red-500/20 text-red-400 border-red-500/30"} backdrop-blur-md`}>
+                  {isCurrentlyOpen ? "Open" : "Closed"}
+                </Badge>
               </div>
-              <p className="text-xs font-semibold text-white">Location ({business.locationName})</p>
-              <p className="text-xs text-yellow-200 hover:text-yellow-100 hover:underline cursor-pointer">see on map</p>
+              <p className="text-sm text-white/90 font-medium leading-relaxed drop-shadow-sm line-clamp-2">{business.description || "Short Tagline"}</p>
+              
+              <div className="flex items-center gap-4 mt-3">
+                <div className="flex items-center gap-1.5 text-white/80">
+                  <div className="p-1 rounded-md bg-white/10 backdrop-blur-sm">
+                    <MapPin className="h-3.5 w-3.5 text-yellow-400" />
+                  </div>
+                  <span className="text-xs font-semibold drop-shadow-sm">{business.locationName}</span>
+                </div>
+                <div className="flex items-center gap-1.5 text-white/80">
+                  <div className="p-1 rounded-md bg-white/10 backdrop-blur-sm">
+                    <Clock className="h-3.5 w-3.5 text-yellow-400" />
+                  </div>
+                  <span className="text-xs font-semibold drop-shadow-sm">8:00 AM - 6:00 PM</span>
+                </div>
+              </div>
             </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex items-center gap-2 px-4 mt-6">
+            <Button className="flex-1 h-11 rounded-xl font-bold text-sm bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all active:scale-[0.98]" data-testid="button-message">
+              <MessageCircle className="h-4 w-4 mr-2" />
+              Message
+            </Button>
+            <Button variant="outline" size="icon" className="h-11 w-11 rounded-xl bg-white/10 hover:bg-white/20 border-white/20 text-white backdrop-blur-md shadow-lg transition-all active:scale-[0.98]" data-testid="button-call">
+              <Phone className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" className="h-11 w-11 rounded-xl bg-white/10 hover:bg-white/20 border-white/20 text-white backdrop-blur-md shadow-lg transition-all active:scale-[0.98]" data-testid="button-share">
+              <Maximize2 className="h-4 w-4" />
+            </Button>
           </div>
         </div>
 

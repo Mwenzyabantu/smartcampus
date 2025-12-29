@@ -494,74 +494,121 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
 
       {/* Main Content */}
       <main className="flex-1 overflow-auto">
-        <div className="w-full max-w-5xl mx-auto p-4 lg:p-8">
-          <div className="space-y-6 py-4">
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
-                  Live Preview
-                </p>
-                <div className="flex gap-1">
-                  <div className="h-1.5 w-1.5 rounded-full bg-green-500"></div>
-                  <div className="h-1.5 w-1.5 rounded-full bg-muted"></div>
-                  <div className="h-1.5 w-1.5 rounded-full bg-muted"></div>
+        <div className="w-full h-full p-4 lg:p-8 flex flex-col">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-3">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
+                Live Preview
+              </p>
+              <div className="flex gap-1">
+                <div className="h-1.5 w-1.5 rounded-full bg-green-500"></div>
+                <div className="h-1.5 w-1.5 rounded-full bg-muted"></div>
+                <div className="h-1.5 w-1.5 rounded-full bg-muted"></div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 p-1 bg-muted/30 rounded-xl border border-primary/5 w-fit">
+              <Button
+                variant="ghost"
+                size="sm"
+                className={`h-8 px-4 text-[10px] font-bold rounded-lg transition-all ${
+                  !showCustomerView 
+                    ? "bg-background shadow-sm text-foreground" 
+                    : "text-muted-foreground hover:bg-muted/50"
+                }`}
+                onClick={() => setShowCustomerView(false)}
+              >
+                Builder
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className={`h-8 px-4 text-[10px] font-bold rounded-lg transition-all ${
+                  showCustomerView 
+                    ? "bg-background shadow-sm text-foreground" 
+                    : "text-muted-foreground hover:bg-muted/50"
+                }`}
+                onClick={() => setShowCustomerView(true)}
+              >Preview as Customer</Button>
+            </div>
+          </div>
+
+          {/* Side-by-Side Layout */}
+          <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 overflow-hidden">
+            {/* Left Column - Products & Services */}
+            <div className="flex flex-col gap-4 overflow-y-auto pr-2">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between sticky top-0 bg-background/80 backdrop-blur-sm py-2 z-10">
+                  <p className="text-[10px] font-bold uppercase text-muted-foreground/60 tracking-widest">
+                    Products & Services
+                  </p>
+                  {businessProducts.length > 3 && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-5 px-2 text-[9px] font-bold uppercase tracking-wider text-purple-600 hover:bg-purple-600/10"
+                      onClick={() => setShowAllProducts(!showAllProducts)}
+                    >
+                      {showAllProducts ? 'Featured' : 'View All'}
+                    </Button>
+                  )}
+                </div>
+
+                <div className="grid gap-3 grid-cols-1">
+                  {businessProducts.length > 0 ? (
+                    (() => {
+                      const visibleProducts = showAllProducts 
+                        ? businessProducts 
+                        : businessProducts.slice(0, 3);
+                      return visibleProducts.map((p: any) => (
+                        <div
+                          key={p.id}
+                          className="relative h-32 bg-muted/30 rounded-xl border border-primary/5 hover:ring-2 hover:ring-purple-600/50 transition-all cursor-pointer overflow-hidden group"
+                          onClick={() => setPreviewCardType(p.id)}
+                          data-testid={`card-product-${p.id}`}
+                        >
+                          {p.images && p.images.length > 0 ? (
+                            <>
+                              <img
+                                src={p.images[0]}
+                                className="w-full h-full object-cover [image-rendering:auto]"
+                                alt={p.name}
+                                loading="eager"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex flex-col justify-end p-3">
+                                <p className="text-sm font-bold text-white truncate leading-tight">
+                                  {p.name || "Product Name"}
+                                </p>
+                                <p className="text-xs text-green-400 font-bold">
+                                  {p.price ? `K${p.price}` : "Free/Ask"}
+                                </p>
+                              </div>
+                            </>
+                          ) : (
+                            <div className="w-full h-full p-3 flex flex-col justify-between">
+                              <p className="text-sm font-bold truncate">{p.name || "Product Name"}</p>
+                              <p className="text-xs text-green-600 font-bold">
+                                {p.price ? `K${p.price}` : "Free/Ask"}
+                              </p>
+                            </div>
+                          )}
+                          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all"></div>
+                        </div>
+                      ));
+                    })()
+                  ) : (
+                    <div className="col-span-1 p-6 text-center text-muted-foreground">
+                      <Store className="h-8 w-8 mx-auto mb-2 opacity-30" />
+                      <p className="text-xs">No products added yet</p>
+                    </div>
+                  )}
                 </div>
               </div>
-
-              <div className="flex items-center gap-2 p-1 bg-muted/30 rounded-xl border border-primary/5 w-fit">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className={`h-8 px-4 text-[10px] font-bold rounded-lg transition-all ${
-                    !showCustomerView 
-                      ? "bg-background shadow-sm text-foreground" 
-                      : "text-muted-foreground hover:bg-muted/50"
-                  }`}
-                  onClick={() => setShowCustomerView(false)}
-                >
-                  Builder
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className={`h-8 px-4 text-[10px] font-bold rounded-lg transition-all ${
-                    showCustomerView 
-                      ? "bg-background shadow-sm text-foreground" 
-                      : "text-muted-foreground hover:bg-muted/50"
-                  }`}
-                  onClick={() => setShowCustomerView(true)}
-                >Preview as Customer</Button>
-              </div>
             </div>
 
-            {/* Card Type Switcher Tabs */}
-            <div className="flex gap-2 overflow-x-auto pb-2">
-              <button
-                onClick={() => setPreviewCardType('business')}
-                className={`px-3 py-1.5 text-[10px] font-bold rounded-lg whitespace-nowrap transition-colors ${
-                  previewCardType === 'business'
-                    ? 'bg-green-600 text-white'
-                    : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                }`}
-                data-testid="tab-business-card"
-              >Business Card</button>
-              {businessProducts.map((product: any) => (
-                <button
-                  key={product.id}
-                  onClick={() => setPreviewCardType(product.id)}
-                  className={`px-3 py-1.5 text-[10px] font-bold rounded-lg whitespace-nowrap transition-colors ${
-                    previewCardType === product.id
-                      ? 'bg-purple-600 text-white'
-                      : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                  }`}
-                  data-testid={`tab-product-card-${product.id}`}
-                >
-                  {product.name || 'Product/Service'}
-                </button>
-              ))}
-            </div>
-
-            <Card className="overflow-hidden shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border-none ring-1 ring-black/5 bg-background transition-all duration-500">
+            {/* Right Column - Business Card */}
+            <div className="flex flex-col overflow-y-auto pl-2">
+              <Card className="overflow-hidden shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border-none ring-1 ring-black/5 bg-background transition-all duration-500 flex-1 flex flex-col">
               {previewCardType === 'business' ? (
                 <>
                   <div className="relative aspect-video bg-muted/30 flex items-center justify-center group overflow-hidden">
@@ -827,7 +874,8 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
                   ) : null;
                 })()
               )}
-            </Card>
+              </Card>
+            </div>
           </div>
         </div>
       </main>

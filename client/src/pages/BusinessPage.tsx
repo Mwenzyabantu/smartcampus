@@ -293,16 +293,6 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="flex flex-col h-screen bg-background">
-      <div className="flex items-center gap-3 px-4 py-3 border-b bg-background/95 backdrop-blur-sm sticky top-0 z-20">
-        <Button variant="ghost" size="icon" onClick={onBack} className="rounded-lg">
-          <ArrowLeft className="h-5 w-5" />
-        </Button>
-        <div>
-          <h1 className="text-lg font-semibold">{business.name}</h1>
-          <p className="text-xs text-muted-foreground">Business Details</p>
-        </div>
-      </div>
-
       <main className="flex-1 relative bg-background">
         {/* Cover Photo Section - Full Background */}
         <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-yellow-100 to-yellow-50 flex items-center justify-center overflow-hidden">
@@ -313,6 +303,13 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
           )}
           {/* Fade overlay - transparent at top, opaque at bottom */}
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background/95"></div>
+        </div>
+
+        {/* Back Button - Overlayed on cover */}
+        <div className="absolute top-4 left-4 z-20">
+          <Button variant="ghost" size="icon" onClick={onBack} className="rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white">
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
         </div>
 
         {/* Business Info Section - Overlayed */}

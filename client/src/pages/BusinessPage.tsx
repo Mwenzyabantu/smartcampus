@@ -344,8 +344,54 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
             </div>
           </div>
 
+        {/* Business Info Section - Overlayed */}
+        <div className="relative z-10 px-4 pt-6 pb-2">
+          <div className="flex items-start gap-4 mb-4 pl-4 pr-4">
+            {/* Logo */}
+            <div className="h-20 w-20 rounded-2xl bg-muted border-4 border-background overflow-hidden shrink-0 shadow-xl">
+              {business.logo ? (
+                <img src={business.logo} className="h-full w-full object-cover" alt="Logo" />
+              ) : (
+                <div className="h-full w-full flex items-center justify-center text-muted-foreground/30 uppercase text-[8px] font-bold">Logo</div>
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-2xl font-bold truncate leading-tight text-white">{business.name || "Business Name"}</h2>
+                <div className="flex flex-col items-end gap-2 shrink-0">
+                  <Badge variant="outline" className={`text-[9px] h-4 px-2 font-bold uppercase tracking-wider backdrop-blur-md ${
+                    isCurrentlyOpen 
+                      ? "border-green-400/30 text-green-400 bg-green-500/20" 
+                      : "border-red-400/30 text-red-400 bg-red-500/20"
+                  }`}>
+                    {isCurrentlyOpen ? "Open Now" : "Closed"}
+                  </Badge>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 px-3 text-[10px] font-bold rounded-lg flex items-center gap-2 whitespace-nowrap border-blue-600 dark:border-blue-400 bg-blue-600 dark:bg-blue-500 text-white dark:text-blue-100"
+                    data-testid="button-see-business-page"
+                  >
+                    <Store className="h-4 w-4" />
+                    See My Page
+                  </Button>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 mt-1">
+                <MapPin className="h-3.5 w-3.5 text-yellow-400" />
+                <span className="text-sm text-white/90 font-medium truncate">{business.locationName || "Location not set"}</span>
+              </div>
+            </div>
+          </div>
+
           <div className="px-6 space-y-6">
-            <div className="space-y-4 pt-2">
+            <div className="space-y-2">
+              <p className="text-sm text-white/80 leading-relaxed line-clamp-3">
+                {business.description || "Your business description will appear here. Tell customers what you offer."}
+              </p>
+            </div>
+
+            <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[10px] font-bold uppercase text-white/60 tracking-widest">
                   Featured Products
@@ -384,20 +430,77 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
 
             <div className="space-y-3">
               <p className="text-[10px] font-bold uppercase text-white/60 tracking-widest">
+                Location
+              </p>
+              <div className="flex items-center justify-between gap-3 p-3 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10">
+                <div className="flex items-center gap-2 truncate">
+                  <MapPin className="h-4 w-4 text-green-400 shrink-0" />
+                  <p className="text-xs font-bold text-white uppercase truncate">
+                    {business.locationName || business.locationName || "Location not set"}
+                  </p>
+                </div>
+                {business.latitude && business.longitude && (
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="h-7 px-3 text-[10px] font-bold rounded-lg border-green-500/20 text-green-400 hover:bg-green-500/10 backdrop-blur-md shrink-0"
+                  >
+                    See on Map
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <p className="text-[10px] font-bold uppercase text-white/60 tracking-widest">
                 Business Hours
               </p>
               <div className="p-4 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10">
-                <div className="grid grid-cols-2 gap-x-8 gap-y-2">
+                <div className="grid grid-cols-3 gap-x-4 gap-y-2 text-white/90">
                   {parseHours(business.hours).map((h, i) => (
-                    <div key={i} className="flex justify-between items-center text-[11px]">
-                      <span className="text-white/60 font-medium">{h.day}</span>
-                      <span className="text-white font-bold">{h.times}</span>
+                    <div key={i} className="flex flex-col text-[10px]">
+                      <span className="text-white/50 uppercase font-bold tracking-tighter">{h.day}</span>
+                      <span className="font-bold">{h.times}</span>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
+
+            <div className="pt-4 border-t border-white/10 flex items-center justify-between flex-wrap gap-3">
+              <div className="flex gap-2">
+                <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl bg-white/5 border-white/10 text-white hover:bg-white/10 backdrop-blur-md">
+                  <MapPin className="h-4 w-4" />
+                </Button>
+                {business.whatsapp && (
+                  <Button
+                    asChild
+                    variant="ghost"
+                    size="icon"
+                    className="h-9 w-9 rounded-xl bg-green-500/10 text-green-400 hover:bg-green-500/20 border border-green-500/30"
+                  >
+                    <a
+                      href={`https://wa.me/${business.whatsapp.replace(/\D/g, "")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="WhatsApp"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                    </a>
+                  </Button>
+                )}
+                {business.phone && (
+                  <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl bg-blue-500/10 border-blue-500/30 text-blue-400 hover:bg-blue-500/20 backdrop-blur-md">
+                    <Phone className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+              <div className="px-3 py-1 bg-white/5 backdrop-blur-sm rounded-full text-[9px] font-bold uppercase tracking-wider text-green-400 border border-green-400/20">
+                Updated just now
+              </div>
+            </div>
           </div>
+        </div>
         </div>
 
         {/* COMMENTED OUT - THREE COLUMN LAYOUT (REUSE LATER) */}

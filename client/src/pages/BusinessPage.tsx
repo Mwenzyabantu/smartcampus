@@ -303,21 +303,23 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
         </div>
       </div>
 
-      <main className="flex-1 overflow-auto bg-background">
-        {/* Cover Photo Section */}
-        <div className="relative w-full h-48 bg-gradient-to-b from-yellow-100 to-yellow-50 flex items-center justify-center overflow-hidden">
+      <main className="flex-1 relative bg-background">
+        {/* Cover Photo Section - Full Background */}
+        <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-yellow-100 to-yellow-50 flex items-center justify-center overflow-hidden">
           {business.coverImage ? (
             <img src={business.coverImage} className="w-full h-full object-cover" alt="Cover" />
           ) : (
             <div className="text-gray-400 text-sm font-semibold tracking-widest">COVER-PHOTO</div>
           )}
+          {/* Dark overlay for readability */}
+          <div className="absolute inset-0 bg-black/30"></div>
         </div>
 
-        {/* Business Info Section */}
-        <div className="px-4 py-6 border-b bg-background">
+        {/* Business Info Section - Overlayed */}
+        <div className="relative z-10 px-4 py-6">
           <div className="flex items-start gap-4 mb-4">
             {/* Logo */}
-            <div className="h-16 w-16 rounded-lg bg-gray-300 overflow-hidden flex-shrink-0">
+            <div className="h-16 w-16 rounded-lg bg-gray-300 overflow-hidden flex-shrink-0 border-4 border-white shadow-lg">
               {business.logo ? (
                 <img src={business.logo} className="w-full h-full object-cover" alt="Logo" />
               ) : (
@@ -327,17 +329,17 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
 
             {/* Business Name & Info */}
             <div className="flex-1">
-              <h2 className="text-base font-bold">{business.name}</h2>
-              <p className="text-sm text-muted-foreground">{business.description || "Short Tagline"}</p>
+              <h2 className="text-base font-bold text-white">{business.name}</h2>
+              <p className="text-sm text-white/80">{business.description || "Short Tagline"}</p>
             </div>
 
             {/* Location */}
             <div className="text-right">
-              <div className="flex items-center gap-1 text-muted-foreground mb-2">
+              <div className="flex items-center gap-1 text-white/80 mb-2">
                 <MapPin className="h-4 w-4" />
               </div>
-              <p className="text-xs font-semibold">Location ({business.locationName})</p>
-              <p className="text-xs text-blue-600 hover:underline cursor-pointer">see on map</p>
+              <p className="text-xs font-semibold text-white">Location ({business.locationName})</p>
+              <p className="text-xs text-yellow-200 hover:text-yellow-100 hover:underline cursor-pointer">see on map</p>
             </div>
           </div>
         </div>

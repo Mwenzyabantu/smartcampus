@@ -307,8 +307,8 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
 
         {/* Back Button - Overlayed on cover */}
         <div className="absolute top-4 left-4 z-20">
-          <Button variant="ghost" size="icon" onClick={onBack} className="rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white">
-            <ArrowLeft className="h-5 w-5" />
+          <Button variant="ghost" size="icon" onClick={onBack} className="rounded-lg bg-white/60 hover:bg-white/80 backdrop-blur-md text-black border-2 border-white/50" data-testid="button-back">
+            <ArrowLeft className="h-6 w-6" />
           </Button>
         </div>
 

@@ -1,0 +1,153 @@
+Goal: Recreate the Business Page to support multi-category, mixed product + service businesses without losing the existing modern design.
+
+Important: Do NOT invent a new visual style. Keep the current immersive header, contact bar, card design, dark mode, and responsiveness. The problem is structure and clarity, not aesthetics.
+
+1. Preserve What Already Works
+
+Keep the immersive cover photo header with frosted identity card (logo, business name, open/closed status)
+
+Keep primary contact actions (Message, WhatsApp, Call)
+
+Keep product/service cards, hover effects, and full detail modal
+
+Keep dark mode, mobile optimization, and performance behavior
+
+2. Introduce Category-Aware Structure (Critical)
+
+The Business Page must clearly support multiple product categories
+
+Group products/services by Category and Sub-category
+
+Allow users to:
+
+Scroll category sections
+
+Quickly filter or jump between categories
+
+Categories must feel intentional, not just metadata
+
+Example behavior:
+
+“Food & Dining”
+
+“Fashion & Style”
+
+“Electronics & Tech”
+
+“Services”
+
+3. Separate Products vs Services Logically
+
+Products and Services must be distinguishable at page level, not just card badges
+
+Services should not rely on stock counts
+
+Services should support:
+
+Availability status
+
+“Starting from” pricing
+
+Package or type variations
+
+4. Improve Availability Handling
+
+Replace quantity-only logic with explicit availability states:
+
+In Stock
+
+Limited
+
+Out of Stock
+
+Rules:
+
+Availability is required
+
+Stock count remains optional
+
+Availability must be visually clear and human-readable
+
+5. Add Category-Aware Variations (Optional but Powerful)
+
+Variations must be:
+
+Optional
+
+Editable (add/remove freely)
+
+Category-aware (suggested, not forced)
+
+Examples:
+
+Shoes → Size
+
+Chargers → Type (USB-C, Micro-USB)
+
+Software → Package (Basic, Full)
+
+Phones → Model / Brand
+
+Display variations cleanly on cards and in detail views.
+
+6. Item-Level Status Control
+
+Each product/service must support:
+
+Active
+
+Paused
+
+Draft
+
+Rules:
+
+Only Active items appear publicly
+
+Paused and Draft remain private
+
+This is independent of business open/closed status
+
+7. Promotions & Signals
+
+Support item-level marketing signals:
+
+Discounts
+
+Promotional tags (New, Limited Offer, Best Value)
+
+Optional highlight logic for offers
+
+Promotions must be visible without opening item details.
+
+8. Business Context Layer (Very Important)
+
+The Business Page should communicate:
+
+This business operates across multiple categories
+
+Inventory may rotate
+
+Some offerings are physical, some are services
+
+Add light contextual cues (not text heavy) to make the business feel intentional and trustworthy.
+
+9. Do NOT Do the Following
+
+Do NOT turn this into a full ecommerce checkout system
+
+Do NOT require URLs for images (file picker upload only)
+
+Do NOT remove existing card components
+
+Do NOT overcomplicate the UI
+
+Final Instruction
+
+Rebuild the Business Page using the above structure so it:
+
+Scales for diverse businesses
+
+Feels organized, not cluttered
+
+Communicates clarity, availability, and trust at a glance

@@ -301,9 +301,9 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
           ) : (
             <div className="text-gray-400 text-sm font-semibold tracking-widest">COVER-PHOTO</div>
           )}
-          {/* Fade overlay - blurred and higher */}
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"></div>
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent h-full"></div>
+          {/* Fade overlay - bottom aligned gradient */}
+          <div className="absolute inset-x-0 bottom-0 h-[60%] bg-black/40 backdrop-blur-[2px]"></div>
+          <div className="absolute inset-x-0 bottom-0 h-[60%] bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
         </div>
 
         {/* Back Button - Overlayed on cover */}

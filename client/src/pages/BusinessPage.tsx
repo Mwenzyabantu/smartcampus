@@ -311,8 +311,8 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
           ) : (
             <div className="text-gray-400 text-sm font-semibold tracking-widest">COVER-PHOTO</div>
           )}
-          {/* Dark overlay for readability */}
-          <div className="absolute inset-0 bg-black/30"></div>
+          {/* Fade overlay - transparent at top, opaque at bottom */}
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background/95"></div>
         </div>
 
         {/* Business Info Section - Overlayed */}

@@ -456,12 +456,24 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
                               </Button>
                             </div>
                           </div>
-                          <div className="p-3 space-y-1">
+                          <div className="p-3 space-y-1 relative">
+                            {p.discountPercentage && (
+                              <Badge className="absolute -top-10 left-2 bg-red-600 text-white border-none text-[9px] font-bold">
+                                -{p.discountPercentage}% OFF
+                              </Badge>
+                            )}
                             <p className="text-[11px] font-bold truncate">{p.name}</p>
-                            <p className="text-[10px] text-primary font-bold">
-                              {p.pricingType === 'starting_from' ? 'From ' : ''}
-                              {p.pricingType === 'free' ? 'Free' : `K${p.price}`}
-                            </p>
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-[10px] text-primary font-bold">
+                                {p.pricingType === 'starting_from' ? 'From ' : ''}
+                                {p.pricingType === 'free' ? 'Free' : `K${p.price}`}
+                              </p>
+                              {p.marketingTags && p.marketingTags.length > 0 && (
+                                <Badge variant="outline" className="text-[8px] h-4 px-1.5 border-primary/20 text-primary uppercase font-bold tracking-tighter">
+                                  {p.marketingTags[0].replace('_', ' ')}
+                                </Badge>
+                              )}
+                            </div>
                           </div>
                         </Card>
                       ))}

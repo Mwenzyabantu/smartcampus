@@ -807,28 +807,64 @@ export default function BusinessSetupPage({ onBack, onViewMap, onNavigateToBusin
                   {!p.isCollapsed && (
                     <div className="p-4 pt-0 space-y-4 border-t border-muted/20 animate-in fade-in slide-in-from-top-2 duration-200">
                       <div className="grid gap-3 pt-4">
-                        <div className="flex gap-2">
-                          <input
-                            className="h-10 flex-1 bg-background border rounded-lg px-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
-                            placeholder="Product/Service Name"
-                            value={p.name}
-                            onChange={(e) => {
-                              const newProducts = [...formData.products];
-                              newProducts[i].name = e.target.value;
-                              updateField("products", newProducts);
-                            }}
-                          />
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Type</label>
+                            <select
+                              className="h-10 w-full bg-background border rounded-lg px-3 text-xs focus:ring-2 focus:ring-primary/20 outline-none transition-all font-bold"
+                              value={p.type || 'product'}
+                              onChange={(e) => {
+                                const newProducts = [...formData.products];
+                                newProducts[i].type = e.target.value as 'product' | 'service';
+                                newProducts[i].availability_status = e.target.value === 'service' ? 'available' : 'in_stock';
+                                updateField("products", newProducts);
+                              }}
+                            >
+                              <option value="product">Product</option>
+                              <option value="service">Service</option>
+                            </select>
+                          </div>
+                          <div className="space-y-2">
+                            <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status</label>
+                            <select
+                              className="h-10 w-full bg-background border rounded-lg px-3 text-xs focus:ring-2 focus:ring-primary/20 outline-none transition-all font-bold"
+                              value={p.status || 'active'}
+                              onChange={(e) => {
+                                const newProducts = [...formData.products];
+                                newProducts[i].status = e.target.value;
+                                updateField("products", newProducts);
+                              }}
+                            >
+                              <option value="active">Active (Public)</option>
+                              <option value="paused">Paused (Private)</option>
+                              <option value="draft">Draft (Private)</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Availability</label>
                           <select
-                            value={p.type || 'product'}
+                            value={p.availability_status || 'in_stock'}
                             onChange={(e) => {
                               const newProducts = [...formData.products];
-                              newProducts[i].type = e.target.value as 'product' | 'service';
+                              newProducts[i].availability_status = e.target.value as any;
                               updateField("products", newProducts);
                             }}
-                            className="h-10 px-3 bg-background border rounded-lg text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
+                            className="h-10 w-full px-3 bg-background border rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/20 outline-none"
                           >
-                            <option value="product">Product</option>
-                            <option value="service">Service</option>
+                            {p.type === 'service' ? (
+                              <>
+                                <option value="available">Available</option>
+                                <option value="unavailable">Unavailable</option>
+                              </>
+                            ) : (
+                              <>
+                                <option value="in_stock">In Stock</option>
+                                <option value="limited">Limited Stock</option>
+                                <option value="out_of_stock">Out of Stock</option>
+                              </>
+                            )}
                           </select>
                         </div>
                         <div className="space-y-2">
@@ -1021,40 +1057,59 @@ export default function BusinessSetupPage({ onBack, onViewMap, onNavigateToBusin
                         </div>
                         <div className="space-y-2">
                           <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
-                            Availability
+                            Item Name
                           </label>
-                          <select
-                            value={p.availability_status || 'in_stock'}
+                          <input
+                            className="h-10 w-full bg-background border rounded-lg px-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
+                            placeholder="Product/Service Name"
+                            value={p.name}
                             onChange={(e) => {
                               const newProducts = [...formData.products];
-                              newProducts[i].availability_status = e.target.value as any;
+                              newProducts[i].name = e.target.value;
                               updateField("products", newProducts);
                             }}
-                            className="h-10 w-full px-3 bg-background border rounded-lg text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
-                          >
-                            <option value="in_stock">In Stock</option>
-                            <option value="limited">Limited Stock</option>
-                            <option value="out_of_stock">Out of Stock</option>
-                          </select>
+                          />
                         </div>
                         <div className="space-y-2">
-                          <label className="text-xs font-bold uppercase text-muted-foreground/60 tracking-widest">
-                            Status
+                          <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
+                            Promotions & Signals
                           </label>
-                          <select
-                            className="h-10 w-full bg-background border rounded-lg px-3 text-sm outline-none focus:ring-2 focus:ring-primary/20"
-                            value={p.status || 'active'}
-                            onChange={(e) => {
-                              const newProducts = [...formData.products];
-                              newProducts[i] = { ...p, status: e.target.value };
-                              updateField("products", newProducts);
-                            }}
-                          >
-                            <option value="active">Active</option>
-                            <option value="paused">Paused</option>
-                            <option value="draft">Draft</option>
-                          </select>
+                          <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-1">
+                              <label className="text-[9px] font-bold text-muted-foreground/40 uppercase">Discount %</label>
+                              <input
+                                type="number"
+                                className="h-9 w-full bg-background border rounded-lg px-3 text-xs focus:ring-2 focus:ring-primary/20 outline-none"
+                                placeholder="e.g. 20"
+                                value={p.discountPercentage || ""}
+                                onChange={(e) => {
+                                  const newProducts = [...formData.products];
+                                  newProducts[i].discountPercentage = parseInt(e.target.value) || null;
+                                  updateField("products", newProducts);
+                                }}
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <label className="text-[9px] font-bold text-muted-foreground/40 uppercase">Marketing Tag</label>
+                              <select
+                                className="h-9 w-full bg-background border rounded-lg px-3 text-xs focus:ring-2 focus:ring-primary/20 outline-none"
+                                value={p.marketingTags?.[0] || ""}
+                                onChange={(e) => {
+                                  const newProducts = [...formData.products];
+                                  newProducts[i].marketingTags = e.target.value ? [e.target.value] : [];
+                                  updateField("products", newProducts);
+                                }}
+                              >
+                                <option value="">None</option>
+                                <option value="new">New</option>
+                                <option value="popular">Popular</option>
+                                <option value="best_value">Best Value</option>
+                                <option value="limited_offer">Limited Offer</option>
+                              </select>
+                            </div>
+                          </div>
                         </div>
+
                         <div className="space-y-2">
                           <div 
                             className="flex items-center justify-between cursor-pointer p-3 bg-muted/30 rounded-xl hover:bg-muted/50 transition-colors border border-primary/5"

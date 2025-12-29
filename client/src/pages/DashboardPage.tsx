@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, DoorOpen, Store, Calendar, Navigation, TrendingUp, LayoutGrid } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { StatsCardSkeleton } from "@/components/skeletons/StatsCardSkeleton";
 import { RoomCardSkeleton } from "@/components/skeletons/RoomCardSkeleton";
 import { BusinessCardSkeleton } from "@/components/skeletons/BusinessCardSkeleton";
@@ -14,6 +15,7 @@ interface DashboardPageProps {
   onNavigateToRooms: () => void;
   onNavigateToBusinesses: () => void;
   onNavigateToEvents: () => void;
+  onNavigateToBusinessPage: () => void;
 }
 
 interface DashboardStats {
@@ -26,7 +28,8 @@ export default function DashboardPage({
   onNavigateToMap,
   onNavigateToRooms,
   onNavigateToBusinesses,
-  onNavigateToEvents
+  onNavigateToEvents,
+  onNavigateToBusinessPage
 }: DashboardPageProps) {
   const [, setLocation] = useLocation();
   const { data: user } = useQuery<User>({

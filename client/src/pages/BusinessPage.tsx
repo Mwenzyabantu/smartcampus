@@ -54,7 +54,7 @@ function ProductCard({ product }: { product: Product }) {
   const hasDiscount = product.offerPrice && product.offerPrice < product.price;
 
   return (
-    <Card className="overflow-hidden hover:shadow-lg transition-shadow" data-testid={`card-product-${product.id}`}>
+    <Card className="overflow-hidden shadow-[0_4px_16px_-2px_rgba(0,0,0,0.08)] hover:shadow-[0_16px_32px_-4px_rgba(0,0,0,0.12)] ring-1 ring-black/5 transition-all duration-300 bg-background" data-testid={`card-product-${product.id}`}>
       {/* Image Carousel */}
       <div className="relative h-48 bg-muted overflow-hidden group">
         <img
@@ -327,18 +327,34 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
             </div>
           )}
 
+          {/* Category Badges */}
+          {businessProducts.length > 0 && (
+            <div className="px-4 sm:px-6 py-4 border-b">
+              <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                <Badge variant="outline" className="h-6 rounded-full px-3 text-[10px] whitespace-nowrap bg-muted/30 flex-shrink-0">
+                  All
+                </Badge>
+                {Array.from(new Set(businessProducts.map((p) => p.category).filter(Boolean))).map((category: any) => (
+                  <Badge key={category} variant="outline" className="h-6 rounded-full px-3 text-[10px] whitespace-nowrap flex-shrink-0">
+                    {category}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Hours Section */}
           {business.hours && business.hours !== "Closed" && (
             <div className="px-4 sm:px-6 py-6 border-b">
-              <h3 className="text-lg font-semibold mb-3 flex items-center gap-2" data-testid="heading-hours">
+              <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" data-testid="heading-hours">
                 <Clock className="h-5 w-5" />
                 Hours
               </h3>
-              <div className="grid gap-2">
+              <div className="p-3 bg-muted/20 rounded-xl border border-muted/30 grid gap-3">
                 {parseHours(business.hours).map((hour, idx) => (
                   <div key={idx} className="flex justify-between items-center text-sm" data-testid={`text-hours-${hour.day}`}>
-                    <span className="font-medium">{hour.day}</span>
-                    <span className="text-muted-foreground">{hour.times}</span>
+                    <span className="font-medium text-foreground">{hour.day}</span>
+                    <span className="text-muted-foreground font-medium">{hour.times}</span>
                   </div>
                 ))}
               </div>
@@ -348,8 +364,8 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
           {/* Products & Services Section */}
           {businessProducts.length > 0 && (
             <div className="px-4 sm:px-6 py-6 border-b">
-              <h3 className="text-lg font-semibold mb-4" data-testid="heading-products">
-                Products & Services ({businessProducts.length})
+              <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" data-testid="heading-products">
+                Featured Products & Services
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {businessProducts.map((product) => (

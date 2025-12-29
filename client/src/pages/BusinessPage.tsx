@@ -314,7 +314,7 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
 
         {/* Business Info Section - Overlayed */}
         <div className="relative z-10 px-4 py-6">
-          <div className="flex items-start gap-4 mb-4">
+          <div className="flex items-start gap-4 mb-4 pl-[44px] pr-[44px] pt-[0px] pb-[0px] text-[15px]">
             {/* Logo */}
             <div className="h-16 w-16 rounded-lg bg-gray-300 overflow-hidden flex-shrink-0 border-4 border-white shadow-lg">
               {business.logo ? (

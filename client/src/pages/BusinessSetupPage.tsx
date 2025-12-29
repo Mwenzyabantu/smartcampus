@@ -1792,9 +1792,10 @@ export default function BusinessSetupPage({ onBack, onViewMap, onNavigateToBusin
                                   {isCurrentlyOpen ? "Open Now" : "Closed"}
                                 </Badge>
                                 <Button
-                                  variant="default"
+                                  variant="outline"
                                   size="sm"
-                                  className="h-7 px-3 text-[10px] font-bold rounded-lg bg-sky-400 hover:bg-sky-500 text-white flex items-center gap-2 whitespace-nowrap"
+                                  className="h-7 px-3 text-[10px] font-bold rounded-lg flex items-center gap-2 whitespace-nowrap"
+                                  style={{ borderColor: "#0563c3", color: "#0563c3" }}
                                   onClick={() => onNavigateToBusiness?.()}
                                   data-testid="button-see-business-page"
                                 >

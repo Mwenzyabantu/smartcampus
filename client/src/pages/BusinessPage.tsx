@@ -309,7 +309,7 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
             {/* Three Column Layout - Business Card | Product Details | Product Showcase */}
             {/* 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
-              {/* Column 1: Business Card */}
+              // Column 1: Business Card
               <div className="space-y-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 px-2">
                   Business Card
@@ -387,7 +387,7 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
                 </Card>
               </div>
 
-              {/* Column 2: Product Details */}
+              // Column 2: Product Details
               <div className="space-y-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 px-2">
                   {businessProducts[0]?.category || "Category"}
@@ -445,7 +445,7 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
                 </Card>
               </div>
 
-              {/* Column 3: Product Showcase */}
+              // Column 3: Product Showcase
               <div className="space-y-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 px-2 flex justify-between items-center">
                   <span>Product Showcase</span>

@@ -2132,6 +2132,11 @@ export default function BusinessSetupPage({ onBack, onViewMap, onNavigateToBusin
                                 }`}>
                                   {product.type === 'service' ? 'Service' : 'Product'}
                                 </Badge>
+                                <Badge className={`text-[9px] font-bold uppercase tracking-wider ${
+                                  product.status === 'active' ? 'bg-green-500/10 text-green-600' : 'bg-gray-500/10 text-gray-600'
+                                } border-none`}>
+                                  {product.status || 'active'}
+                                </Badge>
                               </div>
                             </div>
                             <p className="text-lg font-bold text-green-600">

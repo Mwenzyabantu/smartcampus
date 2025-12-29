@@ -22,7 +22,8 @@ export const businessStatusEnum = pgEnum("business_status", ["draft", "pending",
 export const eventStatusEnum = pgEnum("event_status", ["draft", "pending", "live", "rejected", "cancelled"]);
 export const productTypeEnum = pgEnum("product_type", ["product", "service"]);
 export const pricingTypeEnum = pgEnum("pricing_type", ["fixed", "starting_from", "negotiable", "free"]);
-export const availabilityEnum = pgEnum("availability", ["in_stock", "out_of_stock", "limited"]);
+export const availabilityEnum = pgEnum("availability", ["in_stock", "out_of_stock", "limited", "available", "unavailable"]);
+export const productStatusEnum = pgEnum("product_status", ["active", "paused", "draft"]);
 
 // User storage table
 export const users = pgTable("users", {
@@ -79,8 +80,6 @@ export const businesses = pgTable("businesses", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const productStatusEnum = pgEnum("product_status", ["active", "paused", "draft"]);
-
 export const products = pgTable("products", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   businessId: varchar("business_id").notNull().references(() => businesses.id),
@@ -99,6 +98,8 @@ export const products = pgTable("products", {
   variations: jsonb("variations").$type<Array<{ key: string; value: string }>>().default([]),
   isFeatured: boolean("is_featured").default(false),
   status: productStatusEnum("status").notNull().default("active"),
+  marketingTags: text("marketing_tags").array(),
+  discountPercentage: integer("discount_percentage"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

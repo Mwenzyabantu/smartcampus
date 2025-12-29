@@ -39,6 +39,8 @@ interface Product {
   subcategory: string;
   availability: string;
   pricingType: string;
+  type: string;
+  status: string;
 }
 
 function ProductImageSlideshow({ images, name }: { images: string[]; name: string }) {
@@ -227,7 +229,25 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
     queryKey: ["/api/products"],
   });
 
-  const businessProducts = business ? products.filter((p) => p.businessId === business.id) : [];
+  const businessProducts = useMemo(() => {
+    if (!business) return [];
+    return products.filter((p) => p.businessId === business.id && p.status === 'active');
+  }, [business, products]);
+
+  const categories = useMemo(() => {
+    const cats = new Set(businessProducts.map(p => p.category).filter(Boolean));
+    return Array.from(cats);
+  }, [businessProducts]);
+
+  const productsByCategory = useMemo(() => {
+    const grouped: Record<string, Product[]> = {};
+    businessProducts.forEach(p => {
+      const cat = p.category || "General";
+      if (!grouped[cat]) grouped[cat] = [];
+      grouped[cat].push(p);
+    });
+    return grouped;
+  }, [businessProducts]);
 
   const parseHours = (hoursString: string) => {
     if (!hoursString || hoursString === "Closed") return [];
@@ -374,44 +394,86 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
               </div>
             </div>
 
+            {/* Categories Navigation */}
+            {categories.length > 1 && (
+              <div className="sticky top-[4.5rem] z-20 bg-background/95 backdrop-blur-md border-b border-white/5 px-6 py-3 overflow-x-auto scrollbar-hide flex gap-2">
+                {categories.map((cat) => (
+                  <Button
+                    key={cat}
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 rounded-full px-4 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap bg-muted/30 hover:bg-primary hover:text-white transition-all"
+                    onClick={() => {
+                      document.getElementById(`category-${cat}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }}
+                  >
+                    {cat}
+                  </Button>
+                ))}
+              </div>
+            )}
+
             {/* Products Section */}
-            <div className="p-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground/60">Products & Services</h3>
-                <Badge variant="secondary" className="text-[10px] font-bold">{businessProducts.length}</Badge>
-              </div>
-              
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                {businessProducts.length > 0 ? (
-                  businessProducts.map((p) => (
-                    <Card key={p.id} className="group overflow-hidden border-none bg-muted/30 hover:bg-muted/50 transition-all cursor-pointer active:scale-[0.98]">
-                      <div className="aspect-square relative overflow-hidden">
-                        {p.images && p.images.length > 0 ? (
-                          <img src={p.images[0]} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt={p.name} />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-muted-foreground/20">
-                            <ImageIcon className="h-8 w-8" />
+            <div className="p-6 space-y-8">
+              {categories.length > 0 ? (
+                categories.map((cat) => (
+                  <div key={cat} id={`category-${cat}`} className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground/60">{cat}</h3>
+                      <Badge variant="secondary" className="text-[10px] font-bold">{productsByCategory[cat]?.length}</Badge>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                      {productsByCategory[cat]?.map((p) => (
+                        <Card key={p.id} className="group overflow-hidden border-none bg-muted/30 hover:bg-muted/50 transition-all cursor-pointer active:scale-[0.98]">
+                          <div className="aspect-square relative overflow-hidden">
+                            {p.images && p.images.length > 0 ? (
+                              <img src={p.images[0]} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt={p.name} />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-muted-foreground/20">
+                                <ImageIcon className="h-8 w-8" />
+                              </div>
+                            )}
+                            
+                            {/* Availability & Type Overlays */}
+                            <div className="absolute top-2 right-2 flex flex-col gap-1 items-end">
+                              <Badge className={`text-[8px] font-bold uppercase ${
+                                p.availability === 'out_of_stock' ? 'bg-red-500/80' : 
+                                p.availability === 'limited' ? 'bg-yellow-500/80' : 'bg-green-500/80'
+                              } text-white border-none backdrop-blur-sm`}>
+                                {p.availability?.replace('_', ' ')}
+                              </Badge>
+                              <Badge className={`text-[8px] font-bold uppercase ${
+                                p.type === 'service' ? 'bg-blue-500/80' : 'bg-orange-500/80'
+                              } text-white border-none backdrop-blur-sm`}>
+                                {p.type}
+                              </Badge>
+                            </div>
+
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
+                              <Button size="sm" variant="secondary" className="w-full h-7 text-[10px] font-bold rounded-lg backdrop-blur-md bg-white/20 border-white/20 text-white hover:bg-white/30">
+                                View Details
+                              </Button>
+                            </div>
                           </div>
-                        )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
-                          <Button size="sm" variant="secondary" className="w-full h-7 text-[10px] font-bold rounded-lg backdrop-blur-md bg-white/20 border-white/20 text-white hover:bg-white/30">
-                            View Details
-                          </Button>
-                        </div>
-                      </div>
-                      <div className="p-3 space-y-1">
-                        <p className="text-[11px] font-bold truncate">{p.name}</p>
-                        <p className="text-[10px] text-primary font-bold">K{p.price}</p>
-                      </div>
-                    </Card>
-                  ))
-                ) : (
-                  <div className="col-span-full py-12 flex flex-col items-center justify-center text-muted-foreground/40 gap-2 border-2 border-dashed rounded-2xl">
-                    <Store className="h-8 w-8" />
-                    <p className="text-xs font-bold uppercase tracking-tighter">No products listed</p>
+                          <div className="p-3 space-y-1">
+                            <p className="text-[11px] font-bold truncate">{p.name}</p>
+                            <p className="text-[10px] text-primary font-bold">
+                              {p.pricingType === 'starting_from' ? 'From ' : ''}
+                              {p.pricingType === 'free' ? 'Free' : `K${p.price}`}
+                            </p>
+                          </div>
+                        </Card>
+                      ))}
+                    </div>
                   </div>
-                )}
-              </div>
+                ))
+              ) : (
+                <div className="py-12 flex flex-col items-center justify-center text-muted-foreground/40 gap-2 border-2 border-dashed rounded-2xl">
+                  <Store className="h-8 w-8" />
+                  <p className="text-xs font-bold uppercase tracking-tighter">No items listed</p>
+                </div>
+              )}
             </div>
 
             {/* Location & Hours Section */}

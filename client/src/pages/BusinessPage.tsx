@@ -314,56 +314,111 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
         </div>
 
         {/* Business Info Section - Overlayed */}
-        <div className="relative z-10 px-4 pt-4 pb-2">
-          <div className="flex items-start gap-4 mb-2 pl-4 pr-4">
+        <div className="relative z-10 px-4 pt-6 pb-2">
+          <div className="flex items-start gap-4 mb-4 pl-4 pr-4">
             {/* Logo */}
-            <div className="h-20 w-20 rounded-2xl bg-gray-300 overflow-hidden flex-shrink-0 border-4 border-white/20 shadow-2xl backdrop-blur-sm">
+            <div className="h-20 w-20 rounded-2xl bg-muted border-4 border-background overflow-hidden shrink-0 shadow-xl">
               {business.logo ? (
-                <img src={business.logo} className="w-full h-full object-cover" alt="Logo" />
+                <img src={business.logo} className="h-full w-full object-cover" alt="Logo" />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-xs font-bold text-gray-400">Logo</div>
+                <div className="h-full w-full flex items-center justify-center text-muted-foreground/30 uppercase text-[8px] font-bold">Logo</div>
               )}
             </div>
-
-            {/* Business Name & Info */}
-            <div className="flex-1 pt-1">
-              <div className="flex items-center gap-2 mb-1">
-                <h2 className="text-xl font-bold text-white tracking-tight leading-tight">{business.name}</h2>
-                <Badge variant="outline" className={`text-[10px] h-5 px-2 font-bold uppercase tracking-wider ${isCurrentlyOpen ? "bg-green-500/20 text-green-400 border-green-500/30" : "bg-red-500/20 text-red-400 border-red-500/30"} backdrop-blur-md`}>
-                  {isCurrentlyOpen ? "Open" : "Closed"}
-                </Badge>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-2xl font-bold truncate leading-tight text-white">{business.name || "Business Name"}</h2>
+                <div className="flex flex-col items-end gap-2 shrink-0">
+                  <Badge variant="outline" className={`text-[10px] h-5 px-2 font-bold uppercase tracking-wider backdrop-blur-md ${
+                    isCurrentlyOpen 
+                      ? "border-green-400/30 text-green-400 bg-green-500/20" 
+                      : "border-red-400/30 text-red-400 bg-red-500/20"
+                  }`}>
+                    {isCurrentlyOpen ? "Open Now" : "Closed"}
+                  </Badge>
+                </div>
               </div>
-              <p className="text-sm text-white/90 font-medium leading-relaxed drop-shadow-sm line-clamp-2">{business.description || "Short Tagline"}</p>
-              
-              <div className="flex items-center gap-4 mt-3">
-                <div className="flex items-center gap-1.5 text-white/80">
-                  <div className="p-1 rounded-md bg-white/10 backdrop-blur-sm">
-                    <MapPin className="h-3.5 w-3.5 text-yellow-400" />
-                  </div>
-                  <span className="text-xs font-semibold drop-shadow-sm">{business.locationName}</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-white/80">
-                  <div className="p-1 rounded-md bg-white/10 backdrop-blur-sm">
-                    <Clock className="h-3.5 w-3.5 text-yellow-400" />
-                  </div>
-                  <span className="text-xs font-semibold drop-shadow-sm">8:00 AM - 6:00 PM</span>
-                </div>
+              <div className="flex items-center gap-2 mt-1">
+                <MapPin className="h-3.5 w-3.5 text-yellow-400" />
+                <span className="text-sm text-white/90 font-medium truncate">{business.locationName || "Location not set"}</span>
               </div>
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex items-center gap-2 px-4 mt-6">
-            <Button className="flex-1 h-11 rounded-xl font-bold text-sm bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all active:scale-[0.98]" data-testid="button-message">
-              <MessageCircle className="h-4 w-4 mr-2" />
-              Message
-            </Button>
-            <Button variant="outline" size="icon" className="h-11 w-11 rounded-xl bg-white/10 hover:bg-white/20 border-white/20 text-white backdrop-blur-md shadow-lg transition-all active:scale-[0.98]" data-testid="button-call">
-              <Phone className="h-4 w-4" />
-            </Button>
-            <Button variant="outline" size="icon" className="h-11 w-11 rounded-xl bg-white/10 hover:bg-white/20 border-white/20 text-white backdrop-blur-md shadow-lg transition-all active:scale-[0.98]" data-testid="button-share">
-              <Maximize2 className="h-4 w-4" />
-            </Button>
+          <div className="px-6 space-y-6">
+            <div className="space-y-2">
+              <p className="text-sm text-white/80 leading-relaxed line-clamp-3">
+                {business.description || "Your business description will appear here. Tell customers what you offer."}
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[10px] font-bold uppercase text-white/60 tracking-widest">
+                  Featured Products
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {businessProducts.length > 0 ? (
+                  businessProducts.slice(0, 2).map((p) => (
+                    <div
+                      key={p.id}
+                      className="relative h-24 bg-white/10 backdrop-blur-md rounded-xl border border-white/10 hover:bg-white/20 transition-all cursor-pointer overflow-hidden active:scale-[0.98]"
+                    >
+                      {p.images && p.images.length > 0 ? (
+                        <div className="relative w-full h-full">
+                          <img src={p.images[0]} className="w-full h-full object-cover" alt={p.name} />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-2">
+                            <p className="text-[11px] font-bold text-white truncate">{p.name}</p>
+                            <p className="text-[10px] text-green-400 font-bold">K{p.price}</p>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="w-full h-full p-3 flex flex-col justify-center">
+                          <p className="text-[11px] font-bold text-white truncate mb-1">{p.name}</p>
+                          <p className="text-[10px] text-green-400 font-bold">K{p.price}</p>
+                        </div>
+                      )}
+                    </div>
+                  ))
+                ) : (
+                  <div className="col-span-2 h-20 bg-white/5 rounded-xl border border-white/10 flex items-center justify-center">
+                    <p className="text-xs text-white/40 italic">No products yet</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <p className="text-[10px] font-bold uppercase text-white/60 tracking-widest">
+                Business Hours
+              </p>
+              <div className="p-4 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10">
+                <div className="grid grid-cols-2 gap-x-8 gap-y-2">
+                  {parseHours(business.hours).map((h, i) => (
+                    <div key={i} className="flex justify-between items-center text-[11px]">
+                      <span className="text-white/60 font-medium">{h.day}</span>
+                      <span className="text-white font-bold">{h.times}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-4 flex items-center gap-3">
+              <Button className="flex-1 h-12 rounded-xl font-bold bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20" data-testid="button-message">
+                <MessageCircle className="h-5 w-5 mr-2" />
+                Message
+              </Button>
+              <Button variant="outline" size="icon" className="h-12 w-12 rounded-xl bg-white/10 border-white/20 text-white backdrop-blur-md" data-testid="button-call">
+                <Phone className="h-5 w-5" />
+              </Button>
+            </div>
+            
+            <div className="flex justify-center pt-2">
+              <div className="px-4 py-1.5 bg-white/5 backdrop-blur-sm rounded-full text-[10px] font-bold uppercase tracking-wider text-green-400 border border-green-400/20">
+                Updated just now
+              </div>
+            </div>
           </div>
         </div>
 

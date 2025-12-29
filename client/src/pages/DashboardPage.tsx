@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, DoorOpen, Store, Calendar, Navigation, TrendingUp, LayoutGrid } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { useLocation } from "wouter";
 import { StatsCardSkeleton } from "@/components/skeletons/StatsCardSkeleton";
 import { RoomCardSkeleton } from "@/components/skeletons/RoomCardSkeleton";
 import { BusinessCardSkeleton } from "@/components/skeletons/BusinessCardSkeleton";
@@ -134,16 +133,6 @@ export default function DashboardPage({
             variant="outline"
             onClick={onNavigateToBusinesses}
             className="h-14 flex-col gap-1"
-            data-testid="button-quick-businesses"
-          >
-            <Store className="h-4 w-4" />
-            <span className="text-xs">Businesses</span>
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setLocation("/businesses")}
-            className="h-14 flex-col gap-1"
             data-testid="button-quick-businesses-page"
           >
             <LayoutGrid className="h-4 w-4" />
@@ -152,7 +141,7 @@ export default function DashboardPage({
           <Button
             size="sm"
             variant="outline"
-            onClick={() => setLocation("/business/1")}
+            onClick={onNavigateToBusinessPage}
             className="h-14 flex-col gap-1"
             data-testid="button-quick-business-page"
           >

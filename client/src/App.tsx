@@ -65,6 +65,7 @@ function Router() {
             onNavigateToRooms={() => setCurrentPage('rooms')}
             onNavigateToBusinesses={() => setCurrentPage('businesses')}
             onNavigateToEvents={() => setCurrentPage('events')}
+            onNavigateToBusinessPage={() => setCurrentPage('business')}
           />
         );
       case 'map':
@@ -102,6 +103,7 @@ function Router() {
           onNavigateToRooms={() => setCurrentPage('rooms')}
           onNavigateToBusinesses={() => setCurrentPage('businesses')}
           onNavigateToEvents={() => setCurrentPage('events')}
+          onNavigateToBusinessPage={() => setCurrentPage('business')}
         />;
     }
   };

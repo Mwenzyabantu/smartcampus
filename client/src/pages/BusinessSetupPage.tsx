@@ -1794,8 +1794,8 @@ export default function BusinessSetupPage({ onBack, onViewMap, onNavigateToBusin
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  className="h-7 px-3 text-[10px] font-bold rounded-lg flex items-center gap-2 whitespace-nowrap"
-                                  style={{ borderColor: "#0563c3", color: "#0563c3" }}
+                                  className="h-7 px-3 text-[10px] font-bold rounded-lg flex items-center gap-2 whitespace-nowrap text-white"
+                                  style={{ borderColor: "#0563c3" }}
                                   onClick={() => onNavigateToBusiness?.()}
                                   data-testid="button-see-business-page"
                                 >

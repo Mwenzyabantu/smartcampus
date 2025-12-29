@@ -345,13 +345,7 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
           </div>
 
           <div className="px-6 space-y-6">
-            <div className="space-y-2">
-              <p className="text-sm text-white/80 leading-relaxed line-clamp-3">
-                {business.description || "Your business description will appear here. Tell customers what you offer."}
-              </p>
-            </div>
-
-            <div className="space-y-4">
+            <div className="space-y-4 pt-2">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[10px] font-bold uppercase text-white/60 tracking-widest">
                   Featured Products
@@ -401,22 +395,6 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
                     </div>
                   ))}
                 </div>
-              </div>
-            </div>
-
-            <div className="pt-4 flex items-center gap-3">
-              <Button className="flex-1 h-12 rounded-xl font-bold bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20" data-testid="button-message">
-                <MessageCircle className="h-5 w-5 mr-2" />
-                Message
-              </Button>
-              <Button variant="outline" size="icon" className="h-12 w-12 rounded-xl bg-white/10 border-white/20 text-white backdrop-blur-md" data-testid="button-call">
-                <Phone className="h-5 w-5" />
-              </Button>
-            </div>
-            
-            <div className="flex justify-center pt-2">
-              <div className="px-4 py-1.5 bg-white/5 backdrop-blur-sm rounded-full text-[10px] font-bold uppercase tracking-wider text-green-400 border border-green-400/20">
-                Updated just now
               </div>
             </div>
           </div>

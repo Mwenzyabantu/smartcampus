@@ -1794,7 +1794,7 @@ export default function BusinessSetupPage({ onBack, onViewMap, onNavigateToBusin
                                 <Button
                                   variant="default"
                                   size="sm"
-                                  className="h-7 px-3 text-[10px] font-bold rounded-lg bg-[#67d450] hover:bg-[#5bb844] text-white flex items-center gap-2 whitespace-nowrap"
+                                  className="h-7 px-3 text-[10px] font-bold rounded-lg bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2 whitespace-nowrap"
                                   onClick={() => onNavigateToBusiness?.()}
                                   data-testid="button-see-business-page"
                                 >

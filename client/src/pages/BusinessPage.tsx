@@ -307,6 +307,7 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
         <div className="w-full max-w-7xl mx-auto p-4 lg:p-8">
           <div className="space-y-6 py-4">
             {/* Three Column Layout - Business Card | Product Details | Product Showcase */}
+            {/* 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
               {/* Column 1: Business Card */}
               <div className="space-y-4">
@@ -508,6 +509,7 @@ export default function BusinessPage({ onBack }: { onBack: () => void }) {
                 </Card>
               </div>
             </div>
+            */}
           </div>
         </div>
       </main>
